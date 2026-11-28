@@ -6,35 +6,56 @@
 <meta name="robots" content="noindex, nofollow">
 <title>도어락 기사 배정 서비스 시연</title>
 <style>
-:root { --brand:#111; --on-brand:#fff; --ink:#16181d; --sub:#667085; --line:#e4e7ec; --bg:#f4f5f7; --card:#fff; --red:#d92d20; --green:#12813f; --amber:#b54708; }
+/* 색·글꼴·모서리는 모두 아래 변수로 정한다. 브랜드 설정 파일의 theme이 이 값을 바꾼다. */
+:root {
+  --head-bg:#1d2733; --head-ink:#fff;          /* 머리 띠 */
+  --accent:#1d2733; --on-accent:#fff;          /* 주 버튼, 강조 */
+  --bg:#f2f3f5; --card:#fff; --ink:#171a1f; --sub:#636b78; --line:#e2e5ea;
+  --r:12px; --r-btn:8px; --r-pill:999px;
+  --font-body:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --font-display:var(--font-body);
+  --wm-size:19px; --wm-weight:800; --wm-spacing:0; --wm-transform:none;
+  --red:#d92d20; --green:#12813f; --amber:#b54708;
+}
 * { box-sizing:border-box; }
-body { margin:0; font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); font-size:15px; line-height:1.5; }
+body { margin:0; font-family:var(--font-body); color:var(--ink); background:var(--bg); font-size:15px; line-height:1.5; }
 button, input, select, textarea { font:inherit; color:inherit; }
 button { cursor:pointer; }
-.top { background:#fff; border-bottom:1px solid var(--line); padding:12px 20px; display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; }
-.top h1 { font-size:17px; margin:0; margin-right:auto; }
-.top h1 small { display:block; font-weight:400; font-size:12.5px; color:var(--sub); }
-.top label { font-size:13px; color:var(--sub); display:flex; align-items:center; gap:6px; white-space:nowrap; }
-.top input[type=text] { width:140px; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.top { background:#fff; border-bottom:1px solid #e2e5ea; color:#171a1f; padding:10px 20px; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+.top p { margin:0; margin-right:auto; font-size:12.5px; color:#636b78; max-width:70ch; }
+.top p b { color:#171a1f; }
+.top label { font-size:13px; color:#636b78; display:flex; align-items:center; gap:6px; white-space:nowrap; }
 .top select { width:auto; }
-input[type=text], input[type=number], input[type=date], select, textarea { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; width:100%; }
-input[type=color] { width:36px; height:32px; padding:0; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.top select, .top .btn { border-radius:8px; }
+
+input[type=text], input[type=number], input[type=date], select, textarea { border:1px solid var(--line); border-radius:var(--r-btn); padding:8px 10px; background:var(--card); width:100%; }
+
+.brandbar { background:var(--head-bg); color:var(--head-ink); padding:22px 20px; }
+.brandbar > div { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; }
+.wm { font-family:var(--font-display); font-size:var(--wm-size); font-weight:var(--wm-weight); letter-spacing:var(--wm-spacing); text-transform:var(--wm-transform); line-height:1.1; }
+.brandbar .wm { font-size:calc(var(--wm-size) * 1.7); }
+.brandbar .tag { font-size:14px; opacity:.78; }
+.role { font-size:13px; font-weight:600; opacity:.75; margin-left:8px; }
+
 .wrap { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:24px; padding:20px; max-width:1320px; margin:0 auto; align-items:start; }
-@media (max-width:980px) { .wrap { grid-template-columns:1fr; } .phone { margin:0 auto; } }
-.label { font-size:12.5px; color:var(--sub); font-weight:600; letter-spacing:.02em; margin:0 0 8px; }
-.hq { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-.hq-head { padding:14px 18px; background:var(--brand); color:var(--on-brand); font-weight:700; }
+@media (max-width:980px) { .wrap { grid-template-columns:1fr; } .phone { margin:0 auto; } .side { position:static; } }
+.label { font-size:12.5px; color:var(--sub); font-weight:600; margin:0 0 8px; }
+.hq { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+.hq-head { padding:14px 18px; background:var(--head-bg); color:var(--head-ink); display:flex; align-items:baseline; }
 .tabs { display:flex; border-bottom:1px solid var(--line); overflow-x:auto; }
-.tabs button { border:0; background:none; padding:12px 14px; white-space:nowrap; color:var(--sub); border-bottom:2px solid transparent; }
-.tabs button.on { color:var(--ink); font-weight:700; border-bottom-color:var(--brand); }
+.tabs button { border:0; background:none; padding:12px 16px; white-space:nowrap; color:var(--sub); border-bottom:3px solid transparent; }
+.tabs button.on { color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
 .badge { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:var(--red); color:#fff; font-size:11.5px; font-weight:700; text-align:center; line-height:18px; margin-left:4px; }
 .pane { padding:18px; }
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 @media (max-width:560px) { .grid2 { grid-template-columns:1fr; } }
 .f { display:block; font-size:13px; color:var(--sub); }
 .f > span { display:block; margin-bottom:4px; }
-.btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 14px; }
-.btn.pri { background:var(--brand); color:var(--on-brand); border-color:var(--brand); font-weight:700; }
+.btn { border:1px solid var(--line); background:var(--card); border-radius:var(--r-btn); padding:8px 14px; }
+a.btn { text-decoration:none; display:inline-block; color:var(--ink); }
+.btn.pri { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:700; }
 .btn.danger { color:var(--red); border-color:#f3c3be; }
 .btn.sm { padding:5px 10px; font-size:13px; }
 .btn.block { display:block; width:100%; padding:12px; }
@@ -45,79 +66,67 @@ th { font-size:12.5px; color:var(--sub); font-weight:600; }
 td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
 .tscroll { overflow-x:auto; }
 .tscroll th, .tscroll td { white-space:nowrap; }
-.tscroll td input[type=number] { width:120px; }
-.st { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap; }
-.st.wait, .st.new { background:#fff4e5; color:var(--amber); }
-.st.doing, .st.shipped { background:#e8f1ff; color:#1b5fc4; }
+.st { display:inline-block; padding:2px 8px; border-radius:var(--r-pill); font-size:12.5px; font-weight:600; white-space:nowrap; }
+.st.wait { background:#fff4e5; color:var(--amber); }
+.st.doing { background:#e8f1ff; color:#1b5fc4; }
 .st.review { background:#f1ebff; color:#5b3cc4; }
 .st.rejected, .st.unassigned { background:#fdecea; color:var(--red); }
 .st.done { background:#e7f6ec; color:var(--green); }
 .note { font-size:13px; color:var(--sub); }
 .empty { padding:28px 8px; text-align:center; color:var(--sub); }
-.rv { border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+.rv { border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:12px; }
 .rv h4 { margin:0 0 6px; font-size:15px; }
 .photos { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
-.photos img { width:72px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+.photos img { width:72px; height:72px; object-fit:cover; border-radius:var(--r-btn); border:1px solid var(--line); }
 .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .kv { display:grid; grid-template-columns:84px 1fr; gap:4px 10px; font-size:14px; margin:0; }
 .kv dt { color:var(--sub); } .kv dd { margin:0; }
 .sum { display:flex; justify-content:space-between; gap:12px; padding:4px 0; font-variant-numeric:tabular-nums; }
 .sum.total { border-top:1px solid var(--line); margin-top:6px; padding-top:8px; font-weight:700; }
 
-.switch { display:flex; background:#e4e7ec; border-radius:10px; padding:3px; margin-bottom:10px; width:400px; max-width:100%; }
-.switch button { flex:1; border:0; background:none; border-radius:8px; padding:7px; color:var(--sub); }
-.switch button.on { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.08); }
 .side { position:sticky; top:16px; }
-.phone { width:400px; max-width:100%; background:#111; border-radius:38px; padding:12px; }
+.phone { width:400px; max-width:100%; background:#101114; border-radius:38px; padding:12px; }
 .screen { background:var(--bg); border-radius:28px; height:700px; display:flex; flex-direction:column; overflow:hidden; position:relative; }
-.ph-head { background:var(--brand); color:var(--on-brand); padding:14px 16px 12px; }
-.ph-head b { font-size:16px; }
-.ph-head select { margin-top:8px; background:rgba(255,255,255,.95); color:#111; border:0; padding:6px 8px; font-size:13px; }
+.ph-head { background:var(--head-bg); color:var(--head-ink); padding:16px 16px 12px; }
+.ph-head select { margin-top:10px; background:rgba(255,255,255,.95); color:#111; border:0; padding:6px 8px; font-size:13px; }
 .ph-body { flex:1; overflow-y:auto; padding:14px; }
-.ph-foot { background:#fff; border-top:1px solid var(--line); padding:10px 14px; }
-.ph-tabs { display:flex; background:#fff; border-top:1px solid var(--line); }
-.ph-tabs button { flex:1; border:0; background:none; padding:9px 0 10px; font-size:12px; color:var(--sub); position:relative; }
-.ph-tabs button.on { color:var(--ink); font-weight:700; }
+.ph-tabs { display:flex; background:var(--card); border-top:1px solid var(--line); }
+.ph-tabs button { flex:1; border:0; background:none; padding:9px 0 10px; font-size:12px; color:var(--sub); position:relative; border-top:3px solid transparent; margin-top:-1px; }
+.ph-tabs button.on { color:var(--ink); font-weight:700; border-top-color:var(--accent); }
 .ph-tabs button i { display:block; font-style:normal; font-size:18px; line-height:1.2; }
 .ph-tabs .badge { position:absolute; top:4px; left:54%; margin:0; }
-.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; display:block; width:100%; text-align:left; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; margin-bottom:10px; display:block; width:100%; text-align:left; }
 .card.bad { border:2px solid var(--red); }
 .card .no { font-size:12.5px; color:var(--sub); }
 .sec { font-size:13px; font-weight:700; color:var(--sub); margin:14px 0 8px; }
 .sec:first-child { margin-top:0; }
 .back { border:0; background:none; padding:0 0 10px; color:var(--sub); font-size:14px; }
 .opt { display:flex; align-items:center; gap:8px; padding:9px 0; }
-.opt input { width:18px; height:18px; accent-color:var(--brand); }
-.big { font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
-.toast { position:absolute; left:10px; right:10px; top:10px; background:#111; color:#fff; border-radius:14px; padding:12px 14px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:5; border:0; text-align:left; }
+.opt input { width:18px; height:18px; accent-color:var(--accent); }
+.big { font-family:var(--font-display); font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; }
+.toast { position:absolute; left:10px; right:10px; top:10px; background:#101114; color:#fff; border-radius:14px; padding:12px 14px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:5; border:0; text-align:left; }
 .toast b { display:block; }
-.warn { background:#fff4e5; color:var(--amber); border-radius:8px; padding:8px 10px; font-size:13px; margin:8px 0; }
-.err { background:#fdecea; color:var(--red); border-radius:8px; padding:8px 10px; font-size:13px; margin:8px 0; }
+.warn { background:#fff4e5; color:var(--amber); border-radius:var(--r-btn); padding:8px 10px; font-size:13px; margin:8px 0; }
+.err { background:#fdecea; color:var(--red); border-radius:var(--r-btn); padding:8px 10px; font-size:13px; margin:8px 0; }
 .stack > * + * { margin-top:10px; }
-.prod { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
-.prod > div:first-child { flex:1; min-width:0; }
-.qty { display:flex; align-items:center; gap:6px; }
-.qty button { width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:18px; line-height:1; }
-.qty span { min-width:20px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums; }
 .chips { display:flex; flex-wrap:wrap; gap:6px; padding-bottom:10px; }
-.chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; font-size:13px; white-space:nowrap; color:var(--sub); }
-.chip.on { background:var(--brand); color:var(--on-brand); border-color:var(--brand); font-weight:700; }
+.chip { border:1px solid var(--line); background:var(--card); border-radius:var(--r-pill); padding:5px 12px; font-size:13px; white-space:nowrap; color:var(--sub); }
+.chip.on { background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:700; }
 .maplink { color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
-a.btn { text-decoration:none; display:inline-block; color:var(--ink); }
 textarea { resize:vertical; }
+@media (prefers-reduced-motion:no-preference) { .btn, .chip, .tabs button { transition:background-color .12s, border-color .12s; } }
+.brandbar, .hq-head, .ph-head { border-bottom:1px solid var(--line); }
 </style>
 </head>
 <body>
 
 <div class="top">
-  <h1>도어락 기사 배정 서비스 시연
-    <small>제안용 시연입니다. 화면에 나오는 브랜드가 만들거나 운영하는 서비스가 아닙니다. 사람 이름·전화번호·금액은 예시이고, 주소는 지도에서 찾을 수 있게 구청 주소를 넣었습니다. 새로 고치면 처음 상태로 돌아갑니다.</small>
-  </h1>
+  <p><b>도어락 기사 배정 서비스 제안용 시연입니다.</b> 화면에 나오는 브랜드가 만들거나 운영하는 서비스가 아닙니다. 사람 이름·전화번호·금액은 예시이고, 새로 고치면 처음 상태로 돌아갑니다.</p>
   <label>브랜드 <select id="brandSel"></select></label>
-  <label>이름 <input type="text" id="brandName" maxlength="20"></label>
-  <label>색 <input type="color" id="brandColor"></label>
   <button class="btn" data-act="reset">처음 상태로</button>
 </div>
+
+<div class="brandbar" id="brandbar"></div>
 
 <div class="wrap">
   <section>
@@ -153,7 +162,23 @@ window.BRANDS["예시"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["솔리티"] = {
   name: "솔리티",
-  color: "#1f6feb", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(solitykorea.com) CSS: 파랑 #1975ff, 남색 #084299, 바닥 #f2f2f2, 글자 #4c4c4c, 알약형 버튼(14px). 글꼴은 Noto·Montserrat로 추정.
+  theme: {
+    "tagline": "The Smart Opening Solution Leader",
+    "headBg": "#ffffff",
+    "headInk": "#084299",
+    "accent": "#1975ff",
+    "bg": "#f2f2f2",
+    "ink": "#22304a",
+    "sub": "#4c4c4c",
+    "line": "#dfe3ea",
+    "radius": "14px",
+    "radiusBtn": "14px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    "fontDisplay": "'Montserrat', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "800"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -345,7 +370,25 @@ window.BRANDS["솔리티"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["유니코"] = {
   name: "유니코",
-  color: "#0f766e", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(unicor.co.kr) CSS: 진빨강 #bf0008(메뉴 밑줄·버튼), 흰 머리, 바닥 #eee, 검정 글자. 글꼴 Pretendard.
+  theme: {
+    "tagline": "대한민국 대표 스마트도어록 전문기업",
+    "headBg": "#ffffff",
+    "headInk": "#000000",
+    "accent": "#bf0008",
+    "bg": "#eeeeee",
+    "ink": "#1a1a1a",
+    "sub": "#5c5c5c",
+    "line": "#d9d9d9",
+    "radius": "0px",
+    "radiusBtn": "0px",
+    "radiusPill": "0px",
+    "fontUrl": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css",
+    "fontDisplay": "'Pretendard', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Pretendard', 'Malgun Gothic', sans-serif",
+    "wmWeight": "900",
+    "wmSpacing": "-0.02em"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -531,7 +574,23 @@ window.BRANDS["유니코"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["직방"] = {
   name: "직방",
-  color: "#b45309", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(smarthome.zigbang.com, 지금은 "Soma by zigbang") CSS: 짙은 초록 #063e11, 연두 #e6f4d1(버튼), 베이지 #f3e3d2. 제목은 세리프 글꼴(Tiempos)이라 Noto Serif KR로 대신했습니다.
+  theme: {
+    "tagline": "삼성의 25년 기술, 직방의 AI로 진화하다.",
+    "headBg": "#063e11",
+    "accent": "#e6f4d1",
+    "onAccent": "#063e11",
+    "bg": "#faf3ea",
+    "ink": "#212121",
+    "sub": "#5d6257",
+    "line": "#f3e3d2",
+    "radius": "18px",
+    "radiusBtn": "999px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    "fontDisplay": "'Noto Serif KR', serif",
+    "fontBody": "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "700"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -627,7 +686,23 @@ window.BRANDS["직방"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["밀레"] = {
   name: "밀레",
-  color: "#7c3aed", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(milre.com) CSS: 빨강 #d32124, 바닥 #222, 갈색 계열 #3d3835·#f1eee7. 글꼴 IBM Plex Sans KR.
+  theme: {
+    "tagline": "디지털 도어락의 명가",
+    "headBg": "#222222",
+    "accent": "#d32124",
+    "bg": "#f1eee7",
+    "ink": "#3d3835",
+    "sub": "#766e68",
+    "line": "#ddd6ca",
+    "radius": "6px",
+    "radiusBtn": "4px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap",
+    "fontDisplay": "'IBM Plex Sans KR', sans-serif",
+    "fontBody": "'IBM Plex Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "700",
+    "wmSpacing": "0.02em"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -711,7 +786,23 @@ window.BRANDS["밀레"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["게이트아이"] = {
   name: "게이트아이",
-  color: "#be123c", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(gateeye.com) CSS: 초록 #0c715f(메뉴), 주황 #ff881e, 바닥 #212020. 글꼴 Noto Sans KR·Montserrat.
+  theme: {
+    "tagline": "더 안전하고 편리한 삶을 위한 제품",
+    "headBg": "#0c715f",
+    "accent": "#ff881e",
+    "onAccent": "#212020",
+    "bg": "#f3f6f5",
+    "ink": "#212020",
+    "sub": "#5f6a67",
+    "line": "#dbe4e1",
+    "radius": "10px",
+    "radiusBtn": "8px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    "fontDisplay": "'Montserrat', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "700"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -783,7 +874,17 @@ window.BRANDS["게이트아이"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["락프로"] = {
   name: "락프로",
-  color: "#111111", // 공식 사이트가 검정·흰색입니다.
+  // 디자인. 공식 사이트(locpro.co.kr)는 검정 바탕에 흰 글자, 각진 버튼, 소문자 로고 "locpro"를 씁니다.
+  // 강조색은 대표 제품 H5000의 공식 안내 색상 "로즈골드"에서 가져와 제가 고른 값입니다.
+  theme: {
+    wordmark: "locpro", tagline: "디지털도어락 락프로",
+    headBg: "#0b0b0c", accent: "#b88a70", onAccent: "#14100d",
+    bg: "#f2f0ee", card: "#ffffff", ink: "#17130f", sub: "#6b635c", line: "#e1dcd7",
+    radius: "3px", radiusBtn: "2px", radiusPill: "2px",
+    fontUrl: "https://fonts.googleapis.com/css2?family=Michroma&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    fontDisplay: "'Michroma', 'Noto Sans KR', sans-serif", fontBody: "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    wmWeight: "400", wmSpacing: "0.04em", wmTransform: "lowercase", wmSize: "17px"
+  },
   company: "㈜인터크리에이티브",
   cs: "1899-9348 (365일 24시간)",
   grades: [["none", "없음"]], // 공식 사이트에 앱·허브 연동 안내가 없어 연동 등급을 두지 않았습니다. 확인 필요.
@@ -863,7 +964,21 @@ window.BRANDS["락프로"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["베스틴"] = {
   name: "베스틴",
-  color: "#4d7c0f", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 베스틴 전용 사이트는 찾지 못했습니다. 아래 색은 운영사 HDC랩스 사이트(hdc-labs.com)의 색입니다: 빨강 #f01428, 글자 #212121, 회색 #dcdcdc·#f4f4f4. 확인 필요.
+  theme: {
+    "headBg": "#212121",
+    "accent": "#f01428",
+    "bg": "#f4f4f4",
+    "ink": "#212121",
+    "sub": "#666666",
+    "line": "#dcdcdc",
+    "radius": "4px",
+    "radiusBtn": "4px",
+    "fontUrl": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css",
+    "fontDisplay": "'Pretendard', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Pretendard', 'Malgun Gothic', sans-serif",
+    "wmWeight": "800"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -923,7 +1038,23 @@ window.BRANDS["베스틴"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["에버넷"] = {
   name: "에버넷",
-  color: "#374151", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(ever-net.co.kr) CSS: 남색 #1d2c4a, 파랑 #3059c7. 글꼴 Poppins·Noto Sans KR.
+  theme: {
+    "tagline": "스타일과 기술이 만나는 럭셔리 보안 솔루션",
+    "headBg": "#1d2c4a",
+    "accent": "#3059c7",
+    "bg": "#f2f4f8",
+    "ink": "#1d2c4a",
+    "sub": "#5b667d",
+    "line": "#dce1eb",
+    "radius": "10px",
+    "radiusBtn": "6px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    "fontDisplay": "'Poppins', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "500",
+    "wmSpacing": "0.06em"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -983,7 +1114,7 @@ window.BRANDS["에버넷"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["유니터치"] = {
   name: "유니터치",
-  color: "#1f6feb", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트를 찾지 못해 기본 디자인 그대로입니다. 확인 필요.
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1037,7 +1168,23 @@ window.BRANDS["유니터치"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["경동나비엔"] = {
   name: "경동나비엔",
-  color: "#0f766e", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 도어락 전용 사이트는 찾지 못했습니다. 아래 색은 경동나비엔 회사 사이트(kdnavien.co.kr)의 색입니다: 주황 #ff730f, 파랑 #3e74ff, 글자 #1a1a1a. 확인 필요.
+  theme: {
+    "headBg": "#ffffff",
+    "headInk": "#1a1a1a",
+    "accent": "#ff730f",
+    "onAccent": "#1a1a1a",
+    "bg": "#f5f5f6",
+    "ink": "#1a1a1a",
+    "sub": "#62666d",
+    "line": "#e1e3e7",
+    "radius": "12px",
+    "radiusBtn": "10px",
+    "fontUrl": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css",
+    "fontDisplay": "'Pretendard', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Pretendard', 'Malgun Gothic', sans-serif",
+    "wmWeight": "800"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1067,7 +1214,22 @@ window.BRANDS["경동나비엔"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["게이트맨"] = {
   name: "게이트맨",
-  color: "#b45309", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(gateman.kr, 아사아블로이 공용 틀) CSS: 하늘색 #00a0d0, 남색 #002e50·#006495, 배경 #f5f5f5. 글꼴은 Roboto 계열.
+  theme: {
+    "tagline": "대한민국 1위 스마트도어락 전문기업",
+    "headBg": "#002e50",
+    "accent": "#006495",
+    "bg": "#f5f5f5",
+    "ink": "#0d2233",
+    "sub": "#55687a",
+    "line": "#d9e2ea",
+    "radius": "4px",
+    "radiusBtn": "4px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    "fontDisplay": "'Roboto', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Roboto', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "700"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1091,7 +1253,22 @@ window.BRANDS["게이트맨"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["현대HT"] = {
   name: "현대HT",
-  color: "#7c3aed", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(hyundaiht.co.kr) CSS: 빨강 #e40046(주색, 전체 메뉴 배경), 스토어 버튼 검정. 글꼴 Rubik·Noto Sans KR.
+  theme: {
+    "tagline": "Hello Tomorrow Home Think",
+    "headBg": "#e40046",
+    "accent": "#000000",
+    "bg": "#f6f6f6",
+    "ink": "#111111",
+    "sub": "#666666",
+    "line": "#e5e5e5",
+    "radius": "8px",
+    "radiusBtn": "999px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Noto+Sans+KR:wght@400;600;800&display=swap",
+    "fontDisplay": "'Rubik', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "700"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1115,7 +1292,22 @@ window.BRANDS["현대HT"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["이츠락"] = {
   name: "이츠락",
-  color: "#be123c", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(itslock.co.kr) CSS: 파랑 #1662c1, 하늘색 #21a1db, 버튼 #343434. 글꼴 나눔스퀘어(나눔고딕으로 대신).
+  theme: {
+    "tagline": "무선기술 기반의 제품개발로 삶의 질을 높이는 도어락",
+    "headBg": "#343434",
+    "accent": "#1662c1",
+    "bg": "#f4f5f6",
+    "ink": "#343434",
+    "sub": "#6d7278",
+    "line": "#dfe2e6",
+    "radius": "3px",
+    "radiusBtn": "3px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap",
+    "fontDisplay": "'Nanum Gothic', sans-serif",
+    "fontBody": "'Nanum Gothic', 'Malgun Gothic', sans-serif",
+    "wmWeight": "800"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1139,7 +1331,7 @@ window.BRANDS["이츠락"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["라오나크"] = {
   name: "라오나크",
-  color: "#0369a1", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트를 찾지 못해 기본 디자인 그대로입니다. 확인 필요.
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1157,7 +1349,25 @@ window.BRANDS["라오나크"] = {
 window.BRANDS = window.BRANDS || {};
 window.BRANDS["코맥스"] = {
   name: "코맥스",
-  color: "#4d7c0f", // 임시 색. 브랜드 색을 받으면 바꿉니다.
+  // 디자인. 공식 사이트(commax.com) CSS: 사실상 흑백. 버튼 #333, 회색 #c8c8c8, 흰 바탕. 글꼴 Noto Sans KR·Poppins.
+  theme: {
+    "tagline": "AI HOME 솔루션",
+    "headBg": "#ffffff",
+    "headInk": "#333333",
+    "accent": "#333333",
+    "bg": "#f4f4f4",
+    "ink": "#333333",
+    "sub": "#777777",
+    "line": "#c8c8c8",
+    "radius": "0px",
+    "radiusBtn": "0px",
+    "radiusPill": "0px",
+    "fontUrl": "https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Noto+Sans+KR:wght@300;400;700&display=swap",
+    "fontDisplay": "'Poppins', 'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "fontBody": "'Noto Sans KR', 'Malgun Gothic', sans-serif",
+    "wmWeight": "300",
+    "wmSpacing": "0.12em"
+  },
   grades: [["none", "없음 (연동 안 함)"], ["app", "앱 연동"]], // 확인 필요: 브랜드의 실제 연동 종류
   wallpad: true, // 확인 필요: 월패드 연동을 하는 브랜드인지
   rates: { install: 40000, as: 30000, link: { app: 5000 } }, // 예시 금액. 브랜드가 정합니다.
@@ -1199,7 +1409,7 @@ function seed(key) {
   const B = window.BRANDS[key];
   const today = ymd(new Date());
   S = {
-    key, brand: { name:B.name, color:B.color }, grades:B.grades, wallpad:B.wallpad,
+    key, brand: { name:B.name }, theme:B.theme || {}, grades:B.grades, wallpad:B.wallpad,
     opt: { serial:!!B.serial, warranty:B.warrantyMonths || 0, asKinds:!!B.asKinds, cats:B.cats || null, company:B.company || '', cs:B.cs || '' },
     rates: JSON.parse(JSON.stringify(B.rates)),
     products: B.products,
@@ -1281,18 +1491,28 @@ function notify(j) {
   toastTimer = setTimeout(() => { S.toast = null; renderPhone(); }, 6000);
 }
 
+// 배경색 위에 올릴 글자색을 밝기로 고른다.
+const inkOn = c => { const r = parseInt(c.slice(1,3),16), g = parseInt(c.slice(3,5),16), b = parseInt(c.slice(5,7),16); return (0.299*r + 0.587*g + 0.114*b) / 255 > 0.6 ? '#14161a' : '#ffffff'; };
+const THEME_VARS = { headBg:'--head-bg', accent:'--accent', bg:'--bg', card:'--card', ink:'--ink', sub:'--sub', line:'--line', radius:'--r', radiusBtn:'--r-btn', radiusPill:'--r-pill', fontBody:'--font-body', fontDisplay:'--font-display', wmSize:'--wm-size', wmWeight:'--wm-weight', wmSpacing:'--wm-spacing', wmTransform:'--wm-transform' };
+
 function applyBrand() {
-  const c = S.brand.color;
-  const r = parseInt(c.slice(1,3),16), g = parseInt(c.slice(3,5),16), b = parseInt(c.slice(5,7),16);
-  document.documentElement.style.setProperty('--brand', c);
-  document.documentElement.style.setProperty('--on-brand', (0.299*r + 0.587*g + 0.114*b) / 255 > 0.62 ? '#111' : '#fff');
+  const t = S.theme, root = document.documentElement.style;
+  for (const [k, v] of Object.entries(THEME_VARS)) { if (t[k] != null) root.setProperty(v, t[k]); else root.removeProperty(v); }
+  const cs = getComputedStyle(document.documentElement);
+  root.setProperty('--head-ink', t.headInk || inkOn(cs.getPropertyValue('--head-bg').trim()));
+  root.setProperty('--on-accent', t.onAccent || inkOn(cs.getPropertyValue('--accent').trim()));
+  let link = document.getElementById('brandFont');
+  if (t.fontUrl) { if (!link) { link = document.createElement('link'); link.id = 'brandFont'; link.rel = 'stylesheet'; document.head.appendChild(link); } if (link.href !== t.fontUrl) link.href = t.fontUrl; }
+  else link?.remove();
+  $('#brandbar').innerHTML = `<div><span class="wm">${esc(wordmark())}</span>${t.tagline ? `<span class="tag">${esc(t.tagline)}</span>` : ''}</div>`;
 }
+const wordmark = () => S.theme.wordmark || S.brand.name;
 
 /* ---------- 본사 화면 ---------- */
 function renderHQ() {
   const n = st => S.jobs.filter(x => x.status === st).length;
   const tabs = [['new','배정 넣기'], ['list','진행 현황', n('unassigned')], ['review','검수', n('review')], ['pay','정산'], ['set','설정']];
-  $('#hq').innerHTML = `<div class="hq-head">${esc(S.brand.name)} 본사 관리</div><div class="tabs">` +
+  $('#hq').innerHTML = `<div class="hq-head"><span class="wm">${esc(wordmark())}</span><span class="role">본사 관리</span></div><div class="tabs">` +
     tabs.map(([k, t, c]) => `<button class="${S.hqTab === k ? 'on' : ''}" data-act="hqTab" data-v="${k}">${t}${c ? `<span class="badge">${c}</span>` : ''}</button>`).join('') +
     `</div><div class="pane">${({ new:hqNew, list:hqList, review:hqReview, pay:hqPay, set:hqSet })[S.hqTab]()}</div>`;
 }
@@ -1400,7 +1620,7 @@ function renderPhone() {
   const t = S.toast;
   $('#phone').innerHTML =
     (t ? `<button class="toast" data-act="open" data-id="${t.jobId}"><b>새 배정이 도착했습니다</b>${esc(t.text)} · 눌러서 확인</button>` : '') +
-    `<div class="ph-head"><b>${esc(S.brand.name)} 기사</b>
+    `<div class="ph-head"><span class="wm">${esc(wordmark())}</span><span class="role">기사</span>
       <select id="meSel" aria-label="지금 보는 기사">${S.techs.map(x => `<option value="${x.id}" ${x.id === S.me ? 'selected' : ''}>${esc(x.name)} 님으로 보기</option>`).join('')}</select></div>
     <div class="ph-body">${body}</div>
     <div class="ph-tabs">${tabs.map(([k, ic, n]) => `<button class="${!S.view && S.phTab === k ? 'on' : ''}" data-act="phTab" data-v="${k}"><i>${ic}</i>${k}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('')}</div>`;
@@ -1578,14 +1798,10 @@ document.addEventListener('input', e => {
   if (t.dataset.draft === 'far') S.draft.far = Math.max(0, Number(t.value) || 0);
   if (t.dataset.draft === 'serial') S.draft.serial = t.value;
   if ('sms' in t.dataset) S.view.sms.text = t.value;
-  if (t.id === 'brandName') { S.brand.name = t.value || '브랜드'; render(); }
-  if (t.id === 'brandColor') { S.brand.color = t.value; applyBrand(); }
 });
 
 function syncTop() {
   $('#brandSel').innerHTML = window.BRAND_FILES.filter(k => window.BRANDS[k]).map(k => `<option value="${esc(k)}" ${k === S.key ? 'selected' : ''}>${esc(window.BRANDS[k].name)}</option>`).join('');
-  $('#brandName').value = S.brand.name;
-  $('#brandColor').value = S.brand.color;
 }
 
 // 주소 끝에 ?b=락프로 를 붙이면 그 브랜드로 바로 열린다.
