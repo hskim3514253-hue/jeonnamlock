@@ -4,6 +4,7 @@ import { database } from './db.mjs';
 import { pushStatus, savePushSubscription, removePushSubscription, sendInquiryPush, testPush, saveTalkSubscription, removeTalkSubscription, talkSubscriptionIds, sendTalkPush } from './push.mjs';
 import { AnalyticsError, recordPageview, readAnalytics } from './analytics.mjs';
 import { talkKeyMatches, talkLink, talkBody, talkMessages, addTalkMessage } from './talk.mjs';
+import { assistantMessages, assistantReply, assistantSettings, saveAssistantSettings, assistantUsage } from './assistant.mjs';
 
 const SERVICES = ['새 도어락 설치', '도어락 교체', '고장 · 잠김 상담'];
 const SPACES = ['아파트 / 오피스텔', '빌라 / 단독주택', '상가 / 사무실', '기타 공간'];
@@ -172,6 +173,18 @@ async function api(request, env, ctx, pathname, signInUrl) {
     try { messages = chatMessages(value.messages); } catch { reject(400, '질문은 500자 이내로 입력해주세요.'); }
     await chatLimit(request, env, db);
     return json(await chatReply(env, product, messages));
+  }
+  // The button only appears for visitors while the assistant can actually answer.
+  if (pathname === '/api/assistant' && request.method === 'GET') { const settings = await assistantSettings(db, env); return json({ available: settings.enabled && settings.configured }); }
+  if (pathname === '/api/assistant' && request.method === 'POST') {
+    let messages;
+    try { messages = assistantMessages((await readJson(request)).messages); } catch (error) { if (error instanceof HttpError) throw error; reject(400, '질문은 300자 이내로 입력해주세요.'); }
+    return json(await assistantReply(request, env, db, messages));
+  }
+  if (pathname === '/api/admin/assistant' && ['GET','PUT'].includes(request.method)) {
+    if (request.method === 'PUT') { try { await saveAssistantSettings(db, await readJson(request)); } catch (error) { if (error.message === 'AI_LIMIT_INVALID') reject(400, '한도는 0에서 1000 사이의 숫자로 입력해주세요.'); throw error; } }
+    const { configured, enabled, switchedOff, model, dailyUsd, monthlyUsd, lastError } = await assistantSettings(db, env);
+    return json({ configured, enabled, switchedOff, model, dailyUsd, monthlyUsd, lastError, usage: await assistantUsage(db) });
   }
   const talkRoute = pathname.match(/^\/api\/talk\/([^/]+)$/);
   if (talkRoute && request.method === 'GET') {

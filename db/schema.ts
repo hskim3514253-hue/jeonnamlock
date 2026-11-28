@@ -105,3 +105,16 @@ export const talkSubscriptions = sqliteTable('talk_subscriptions', {
   lastStatus: text('last_status'),
   lastAt: integer('last_at')
 }, table => [index('talk_subscriptions_inquiry_idx').on(table.inquiryId)]);
+
+// AI 상담: token counts per day ("d:2026-11-28") and month ("m:2026-11"), and the owner's switches.
+export const assistantUsage = sqliteTable('assistant_usage', {
+  period: text('period').primaryKey(),
+  requests: integer('requests').notNull().default(0),
+  inputTokens: integer('input_tokens').notNull().default(0),
+  outputTokens: integer('output_tokens').notNull().default(0),
+  blocked: integer('blocked').notNull().default(0)
+});
+export const assistantState = sqliteTable('assistant_state', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull()
+});

@@ -11,7 +11,7 @@ for (const name of publicFiles) {
   const binary = /\.(png|jpg|webp|pdf)$/.test(name);
   files[`/${name}`] = { type: mime[name.split('.').pop()], binary, body: bytes.toString(binary ? 'base64' : 'utf8') };
 }
-const modules = await Promise.all(['product-index','prices','chat','db','push','analytics','worker'].map(async name => (await readFile(new URL(`../src/${name}.mjs`,import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'')));
+const modules = await Promise.all(['product-index','prices','chat','db','push','analytics','talk','business','assistant','worker'].map(async name => (await readFile(new URL(`../src/${name}.mjs`,import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'')));
 const output = `const PUBLIC_FILES=${JSON.stringify(files)};\n${modules.join('\n')}\nexport default createWorker(async path => {const file=PUBLIC_FILES[path];if(!file)return new Response('찾을 수 없는 페이지입니다.',{status:404});const body=file.binary?Uint8Array.from(atob(file.body),x=>x.charCodeAt(0)):file.body;return new Response(body,{headers:{'Content-Type':file.type,'Cache-Control':file.binary?'public,max-age=86400':'no-cache'}});});\n`;
 await mkdir(new URL('../dist/server/', import.meta.url), {recursive:true});
 await writeFile(new URL('../dist/server/index.js', import.meta.url), output);

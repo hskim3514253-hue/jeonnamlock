@@ -93,13 +93,24 @@ import {renderTalk,keepFresh} from './talk-view.js';
     el('enable-push').disabled=!context.canEnable||!pushState.configured||registrationFailed||Boolean(currentPushId);el('enable-push').textContent=currentPushId?'알림 사용 중':context.needsHomeScreen?'홈 화면에서 열면 알림을 켤 수 있어요':context.appleMobile?'이 아이폰에서 무료 알림 켜기':'이 기기에서 무료 알림 켜기';
     el('test-push').disabled=!currentPushId||!context.canEnable;el('disable-push').hidden=!currentPushId;el('retry-push').disabled=!pushState.configured||!((pushState.counts.pending||0)+(pushState.counts.failed||0));
   }
+  async function loadAssistant(){
+    const data=await api('/api/admin/assistant');
+    const state=!data.configured?'missing':data.enabled?'on':'off';
+    el('ai-state').dataset.state=state;
+    el('ai-state').textContent=state==='missing'?'OpenAI 키가 서버에 입력되지 않았습니다. 지금은 방문객에게 전화와 견적 문의를 안내합니다.':state==='on'?`AI 상담이 켜져 있습니다. (모델: ${data.model})`:data.switchedOff?'AI 상담을 꺼 두었습니다. 방문객에게는 전화와 견적 문의를 안내합니다.':'서버 설정(ASSISTANT_ENABLED)에서 AI 상담이 꺼져 있습니다.';
+    el('ai-toggle').textContent=data.switchedOff?'AI 상담 켜기':'AI 상담 끄기';el('ai-toggle').dataset.next=data.switchedOff?'on':'off';
+    const card=(label,usage,limit)=>{const box=text('div','','ai-admin-card');box.append(text('small',label),text('strong',`약 ${usage.usd.toFixed(2)}달러 / 한도 ${limit}달러`),text('p',`답변 ${usage.requests}건 · 한도로 막힌 요청 ${usage.blocked}건`));return box;};
+    el('ai-usage').replaceChildren(card(`오늘 (${data.usage.day})`,data.usage.today,data.dailyUsd),card('이번 달',data.usage.month,data.monthlyUsd));
+    if(document.activeElement!==el('ai-daily'))el('ai-daily').value=data.dailyUsd;if(document.activeElement!==el('ai-monthly'))el('ai-monthly').value=data.monthlyUsd;
+    el('ai-last-error').textContent=data.lastError?`최근 AI 서비스 오류: ${data.lastError.replace('credit_balance_exhausted','크레딧 소진').replace('insufficient_quota','크레딧 또는 한도 부족')}`:'';
+  }
   async function init(){
     try{const session=await api('/api/session');const gate=el('auth-gate');gate.replaceChildren();if(!session.isAdmin){gate.hidden=false;el('dashboard').hidden=true;el('inquiries').replaceChildren();analytics.reset();}
       if(!session.user){gate.append(text('h2','사장님 계정으로 로그인해주세요.'),text('p','접수 내용과 사진은 허용된 관리자만 확인할 수 있습니다.'));const a=text('a','관리자 로그인','button');a.href=session.signInUrl;a.target='_top';gate.append(a);return;}
       if(!session.isAdmin){gate.append(text('h2',session.adminConfigured?'관리 권한이 없는 계정입니다.':'관리자 계정을 연결하고 있습니다.'),text('p','홈페이지 소유자의 계정으로 접속해주세요.'));if(!session.adminConfigured){gate.append(text('p',`로그인 계정: ${session.user.email||'로그인 계정'}`),text('p',`계정 연결 ID: ${session.user.id}`));}return;}
       // This is the owner's device: alerts here always open the inbox, never a customer chat.
       if('caches' in window)caches.open('jn-talk-v1').then(cache=>cache.delete('/__talk-target')).catch(()=>{});
-      gate.hidden=true;el('dashboard').hidden=false;showTab(location.hash==='#analytics'?'analytics':location.hash==='#notifications'?'push':'inbox');await Promise.all([load().catch(error),loadPush().catch(error)]);
+      gate.hidden=true;el('dashboard').hidden=false;showTab(tabFromHash());await Promise.all([load().catch(error),loadPush().catch(error)]);
     }catch(err){error(err);el('dashboard').hidden=true;analytics.reset();el('auth-gate').hidden=false;el('auth-gate').replaceChildren(text('h2','접수함을 불러오지 못했습니다.'),text('p','잠시 후 새로고침해주세요.'));}
   }
   el('refresh').onclick=async()=>{await init();if(!el('dashboard').hidden&&activeTab==='analytics')await analytics.refresh();};el('load-more').onclick=()=>load(false).catch(error);el('close-detail').onclick=()=>el('detail-dialog').close();
@@ -111,9 +122,12 @@ import {renderTalk,keepFresh} from './talk-view.js';
   setInterval(()=>{if(!document.hidden&&!el('dashboard').hidden&&activeTab==='inbox'&&!el('detail-dialog').open&&!el('confirm-dialog').open&&offset<=50)load().catch(()=>{});},30000);
   el('mark-consulting').onclick=async()=>{try{await api(`/api/admin/quotes/${selected.id}`,'PATCH',{status:'consulting'});el('detail-dialog').close();await load();}catch(err){error(err,'detail-error');}};
   el('delete-inquiry').onclick=async()=>{if(!await confirmAction('상담 완료 · 정보 삭제',`${selected.receipt} 문의의 고객 정보와 사진을 영구 삭제합니다. 삭제 후 복구할 수 없습니다. 상담이 끝났거나 고객이 삭제를 요청한 경우 진행해주세요.`))return;try{await api(`/api/admin/quotes/${selected.id}`,'DELETE',{confirm:selected.receipt});el('detail-dialog').close();await load();await loadPush();}catch(err){error(err,'detail-error');}};
-  function showTab(tab){activeTab=tab;for(const key of ['inbox','push','analytics']){el(`${key}-panel`).hidden=key!==tab;el(`tab-${key}`).setAttribute('aria-pressed',String(key===tab));}el('admin-screen-title').textContent=tab==='analytics'?'사이트 방문 통계':tab==='push'?'무료 알림 설정':'견적 접수함';el('admin-screen-description').textContent=tab==='analytics'?'시간별 방문 흐름과 하루 조회 수를 확인하세요.':tab==='push'?'새로운 견적이 들어오면 휴대폰으로 확인하세요.':'고객 정보와 사진을 확인하고 상담을 이어가세요.';el('admin-screen-label').textContent=tab==='analytics'?'SITE ANALYTICS':tab==='push'?'FREE WEB PUSH':'CONSULTATION INBOX';if(tab==='analytics')void analytics.open();}
-  for(const tab of ['inbox','push','analytics'])el(`tab-${tab}`).onclick=()=>{const hash=tab==='push'?'#notifications':tab==='analytics'?'#analytics':'#inbox';history.replaceState(null,'',hash);showTab(tab);};
-  window.addEventListener('hashchange',()=>{if(!el('dashboard').hidden)showTab(location.hash==='#analytics'?'analytics':location.hash==='#notifications'?'push':'inbox');});
+  const tabFromHash=()=>location.hash==='#analytics'?'analytics':location.hash==='#notifications'?'push':location.hash==='#assistant'?'assistant':'inbox';
+  function showTab(tab){activeTab=tab;if(tab==='assistant')loadAssistant().catch(err=>error(err,'ai-feedback'));for(const key of ['inbox','push','analytics','assistant']){el(`${key}-panel`).hidden=key!==tab;el(`tab-${key}`).setAttribute('aria-pressed',String(key===tab));}el('admin-screen-title').textContent=tab==='analytics'?'사이트 방문 통계':tab==='push'?'무료 알림 설정':tab==='assistant'?'AI 상담 관리':'견적 접수함';el('admin-screen-description').textContent=tab==='analytics'?'시간별 방문 흐름과 하루 조회 수를 확인하세요.':tab==='push'?'새로운 견적이 들어오면 휴대폰으로 확인하세요.':tab==='assistant'?'사용량을 확인하고 AI 상담을 켜거나 끕니다.':'고객 정보와 사진을 확인하고 상담을 이어가세요.';el('admin-screen-label').textContent=tab==='analytics'?'SITE ANALYTICS':tab==='push'?'FREE WEB PUSH':tab==='assistant'?'AI ASSISTANT':'CONSULTATION INBOX';if(tab==='analytics')void analytics.open();}
+  for(const tab of ['inbox','push','analytics','assistant'])el(`tab-${tab}`).onclick=()=>{const hash=tab==='push'?'#notifications':tab==='analytics'?'#analytics':tab==='assistant'?'#assistant':'#inbox';history.replaceState(null,'',hash);showTab(tab);};
+  window.addEventListener('hashchange',()=>{if(!el('dashboard').hidden)showTab(tabFromHash());});
+  el('ai-toggle').onclick=async()=>{el('ai-toggle').disabled=true;try{await api('/api/admin/assistant','PUT',{enabled:el('ai-toggle').dataset.next==='on'});el('ai-feedback').textContent=el('ai-toggle').dataset.next==='on'?'AI 상담을 켰습니다.':'AI 상담을 껐습니다. 다시 켤 때까지 방문객에게 전화와 견적 문의를 안내합니다.';await loadAssistant();}catch(err){error(err,'ai-feedback');}finally{el('ai-toggle').disabled=false;}};
+  el('ai-limits').addEventListener('submit',async event=>{event.preventDefault();try{await api('/api/admin/assistant','PUT',{dailyUsd:Number(el('ai-daily').value),monthlyUsd:Number(el('ai-monthly').value)});el('ai-feedback').textContent='한도를 저장했습니다.';await loadAssistant();}catch(err){error(err,'ai-feedback');}});
   el('enable-push').onclick=async()=>{
     el('enable-push').disabled=true;el('push-feedback').textContent='';
     try{

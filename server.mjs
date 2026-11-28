@@ -44,7 +44,10 @@ const env = {
   // The app expects 64 hex characters; any other secret text is turned into that form.
   CONFIG_ENCRYPTION_KEY: /^[a-f0-9]{64}$/i.test(encryptionKey) ? encryptionKey : encryptionKey ? createHash('sha256').update(encryptionKey).digest('hex') : '',
   VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_JWK: vapid.privateJwk,
-  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '', CHAT_MODEL: process.env.CHAT_MODEL || ''
+  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || '', CHAT_MODEL: process.env.CHAT_MODEL || '',
+  // AI 상담 (src/assistant.mjs). Without the key the assistant answers with the phone number and the quote form.
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY || '', OPENAI_MODEL: process.env.OPENAI_MODEL || '',
+  ASSISTANT_ENABLED: process.env.ASSISTANT_ENABLED || '', ASSISTANT_DAILY_USD: process.env.ASSISTANT_DAILY_USD || '', ASSISTANT_MONTHLY_USD: process.env.ASSISTANT_MONTHLY_USD || ''
 };
 if (!passwordLoginReady(env)) console.error('ADMIN_LOGIN_DISABLED set ADMIN_PASSWORD (10+ characters) and SESSION_SECRET');
 

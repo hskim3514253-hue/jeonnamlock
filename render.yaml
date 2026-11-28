@@ -36,3 +36,6 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      # AI 상담 on the homepage. The owner types the OpenAI project key in the Render dashboard; it is never stored in the repository.
+      - key: OPENAI_API_KEY
+        sync: false
