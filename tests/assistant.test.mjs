@@ -96,6 +96,19 @@ test('without a key, when switched off, or when the AI service fails, visitors a
   assert.deepEqual(await(await noKey.call('/api/assistant')).json(),{available:false},'No key: the button stays hidden');
   let result=await noKey.ask('제품 문의');assert.equal(result.mode,'fallback');assert.match(result.reply,/010-9284-5963/);assert.match(result.reply,/견적 문의/);assert.equal(noKey.sent.length,0);
 
+  // Answers the owner saves are given to the model as confirmed facts, and their amounts are allowed through.
+  const saved=await site(t);
+  assert.deepEqual((await(await saved.call('/api/admin/assistant',{admin:true})).json()).notes,[]);
+  assert.equal((await saved.call('/api/admin/assistant',{method:'PUT',data:{notes:[{title:'환불 규정',body:'설치 전 취소는 전액 환불됩니다. 출장 후 취소는 출장비 20,000원이 듭니다.'}]}})).status,401,'Only the owner can save answers');
+  assert.equal((await saved.call('/api/admin/assistant',{method:'PUT',data:{notes:[{title:'',body:'내용만'}]},admin:true})).status,400);
+  const kept=await(await saved.call('/api/admin/assistant',{method:'PUT',data:{notes:[{title:'환불 규정',body:'설치 전 취소는 전액 환불됩니다. 출장 후 취소는 출장비 20,000원이 듭니다.'}]},admin:true})).json();
+  assert.equal(kept.notes.length,1);
+  saved.reply(()=>answer('출장 후 취소하시면 출장비 2만원이 듭니다.'));
+  result=await saved.ask('환불 돼요?');assert.equal(result.mode,'ai','An amount from a saved answer is not replaced');
+  assert.match(saved.sent.at(-1).body.instructions,/환불 규정: 설치 전 취소는 전액 환불됩니다/);
+  saved.reply(()=>answer('출장비는 5만원입니다.'));
+  result=await saved.ask('출장비는요?');assert.equal(result.mode,'guarded','Other amounts are still replaced');
+
   // The real server passes unset limits as empty strings; that must mean the defaults, not a zero budget.
   const blank=await site(t,{ASSISTANT_DAILY_USD:'',ASSISTANT_MONTHLY_USD:'',ASSISTANT_ENABLED:''});
   result=await blank.ask('제품 문의');assert.equal(result.mode,'ai','Empty limit settings do not block answers');

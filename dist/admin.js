@@ -93,8 +93,12 @@ import {renderTalk,keepFresh} from './talk-view.js';
     el('enable-push').disabled=!context.canEnable||!pushState.configured||registrationFailed||Boolean(currentPushId);el('enable-push').textContent=currentPushId?'알림 사용 중':context.needsHomeScreen?'홈 화면에서 열면 알림을 켤 수 있어요':context.appleMobile?'이 아이폰에서 무료 알림 켜기':'이 기기에서 무료 알림 켜기';
     el('test-push').disabled=!currentPushId||!context.canEnable;el('disable-push').hidden=!currentPushId;el('retry-push').disabled=!pushState.configured||!((pushState.counts.pending||0)+(pushState.counts.failed||0));
   }
+  const NOTE_MAX=20;let notesShown=false;
+  const noteRow=(note={title:'',body:''})=>{const row=text('div','','ai-note-row');const title=document.createElement('input');title.type='text';title.maxLength=40;title.placeholder='제목 (예: 환불 규정)';title.value=note.title;title.setAttribute('aria-label','답변 제목');const body=document.createElement('textarea');body.maxLength=400;body.rows=3;body.placeholder='손님에게 안내할 내용 (400자 이내)';body.value=note.body;body.setAttribute('aria-label','안내 내용');const remove=text('button','삭제','button secondary');remove.type='button';remove.onclick=()=>{row.remove();el('ai-notes-feedback').textContent='삭제는 \'답변 저장\'을 눌러야 반영됩니다.';};row.append(title,body,remove);return row;};
+  const showNotes=notes=>{el('ai-notes-list').replaceChildren(...notes.map(noteRow));if(!notes.length)el('ai-notes-list').append(text('p','아직 저장한 답변이 없습니다. \'답변 추가\'를 눌러 적어보세요.','setup-help ai-notes-empty'));notesShown=true;};
   async function loadAssistant(){
     const data=await api('/api/admin/assistant');
+    if(!notesShown)showNotes(data.notes||[]);
     const state=!data.configured?'missing':data.enabled?'on':'off';
     el('ai-state').dataset.state=state;
     el('ai-state').textContent=state==='missing'?'OpenAI 키가 서버에 입력되지 않았습니다. 지금은 방문객에게 전화와 견적 문의를 안내합니다.':state==='on'?`AI 상담이 켜져 있습니다. (모델: ${data.model})`:data.switchedOff?'AI 상담을 꺼 두었습니다. 방문객에게는 전화와 견적 문의를 안내합니다.':'서버 설정(ASSISTANT_ENABLED)에서 AI 상담이 꺼져 있습니다.';
@@ -127,6 +131,8 @@ import {renderTalk,keepFresh} from './talk-view.js';
   for(const tab of ['inbox','push','analytics','assistant'])el(`tab-${tab}`).onclick=()=>{const hash=tab==='push'?'#notifications':tab==='analytics'?'#analytics':tab==='assistant'?'#assistant':'#inbox';history.replaceState(null,'',hash);showTab(tab);};
   window.addEventListener('hashchange',()=>{if(!el('dashboard').hidden)showTab(tabFromHash());});
   el('ai-toggle').onclick=async()=>{el('ai-toggle').disabled=true;try{await api('/api/admin/assistant','PUT',{enabled:el('ai-toggle').dataset.next==='on'});el('ai-feedback').textContent=el('ai-toggle').dataset.next==='on'?'AI 상담을 켰습니다.':'AI 상담을 껐습니다. 다시 켤 때까지 방문객에게 전화와 견적 문의를 안내합니다.';await loadAssistant();}catch(err){error(err,'ai-feedback');}finally{el('ai-toggle').disabled=false;}};
+  el('ai-note-add').onclick=()=>{const list=el('ai-notes-list');list.querySelector('.ai-notes-empty')?.remove();if(list.querySelectorAll('.ai-note-row').length>=NOTE_MAX){el('ai-notes-feedback').textContent='답변은 20개까지 저장할 수 있습니다.';return;}const row=noteRow();list.append(row);row.querySelector('input').focus();};
+  el('ai-notes-save').onclick=async()=>{const notes=[];for(const row of el('ai-notes-list').querySelectorAll('.ai-note-row')){const title=row.querySelector('input').value.trim(),body=row.querySelector('textarea').value.trim();if(!title&&!body)continue;if(!title||!body){el('ai-notes-feedback').textContent='제목과 내용을 모두 적어주세요.';(title?row.querySelector('textarea'):row.querySelector('input')).focus();return;}notes.push({title,body});}el('ai-notes-save').disabled=true;try{const saved=await api('/api/admin/assistant','PUT',{notes});showNotes(saved.notes||[]);el('ai-notes-feedback').textContent=notes.length?`답변 ${notes.length}개를 저장했습니다. 지금부터 AI가 이 내용대로 답합니다.`:'저장해 둔 답변을 모두 지웠습니다.';}catch(err){error(err,'ai-notes-feedback');}finally{el('ai-notes-save').disabled=false;}};
   el('ai-limits').addEventListener('submit',async event=>{event.preventDefault();try{await api('/api/admin/assistant','PUT',{dailyUsd:Number(el('ai-daily').value),monthlyUsd:Number(el('ai-monthly').value)});el('ai-feedback').textContent='한도를 저장했습니다.';await loadAssistant();}catch(err){error(err,'ai-feedback');}});
   el('enable-push').onclick=async()=>{
     el('enable-push').disabled=true;el('push-feedback').textContent='';

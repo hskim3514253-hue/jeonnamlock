@@ -11,6 +11,8 @@ const AI_VISITOR_HOURLY = 20, AI_VISITOR_DAILY = 50;
 // USD per 1M tokens for the default model, used only to estimate spend against the owner's limits.
 const AI_PRICE_IN = 0.10, AI_PRICE_OUT = 0.50;
 const AI_DAILY_USD = 1, AI_MONTHLY_USD = 20;
+// Answers the owner saves in the admin screen (refund rules and the like). The assistant treats them as confirmed facts.
+export const AI_NOTES_MAX = 20, AI_NOTE_TITLE = 40, AI_NOTE_BODY = 400;
 const aiPhoneLink = BUSINESS.phone;
 
 export const aiFallbackText = reason => reason === 'off'
@@ -33,6 +35,16 @@ export function assistantMessages(value) {
     return { role, content };
   });
 }
+export function assistantNotes(value) {
+  if (!Array.isArray(value) || value.length > AI_NOTES_MAX) throw new Error('AI_NOTES_INVALID');
+  return value.map(note => {
+    const title = typeof note?.title === 'string' ? note.title.replace(/\s+/g, ' ').trim() : '';
+    const body = typeof note?.body === 'string' ? note.body.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim() : '';
+    if (!title || !body || title.length > AI_NOTE_TITLE || body.length > AI_NOTE_BODY) throw new Error('AI_NOTES_INVALID');
+    return { title, body };
+  });
+}
+const storedNotes = text => { try { return assistantNotes(JSON.parse(text || '[]')); } catch { return []; } };
 // Phone numbers and door codes have no business leaving the site, whatever the visitor types.
 export const aiMask = text => text.replace(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/g, '[전화번호]').replace(/\d{6}[\s-]?[1-4]\d{6}/g, '[번호]');
 export const aiIsEmergency = text => /잠겼|잠김|잠겨|갇혔|갇힘|못\s*들어가|안\s*열려|안\s*열림|문이\s*안\s*열|열쇠를?\s*(잃|분실)/.test(text);
@@ -57,7 +69,7 @@ function knownAmounts() {
   return new Set([...PRICE_TABLE.map(row => row.price), ...Object.values(PRODUCT_PRICES), DRILLING_FEE].filter(amount => Number.isInteger(amount) && amount > 0));
 }
 
-export function assistantSystemPrompt() {
+export function assistantSystemPrompt(notes = []) {
   return [
     `당신은 광주의 도어락 설치·교체 업체 "${BUSINESS.name}" 홈페이지의 AI 상담 도우미입니다. 사람이 아니라 AI라는 점을 숨기지 않습니다. 방문객의 궁금증을 풀어 주고, 전화 상담이나 견적 문의로 이어지게 돕는 것이 목적입니다.`,
     '',
@@ -70,6 +82,7 @@ export function assistantSystemPrompt() {
     '# 취급 제품 (홈페이지 제품 목록 기준, 재고는 확인되지 않음)',
     ...catalogLines(),
     '',
+    ...(notes.length ? ['# 사장님이 직접 적어 둔 안내 (확인된 내용, 관련 질문에는 이 내용대로 답합니다)', ...notes.map(note => `- ${note.title}: ${note.body.replace(/\s*\n\s*/g, ' ')}`), ''] : []),
     '# 답하는 방법',
     '- 위에 적힌 내용만 사실로 말합니다. 적혀 있지 않은 가격, 할인, 재고, 방문·출동 시간, 설치 가능 여부, 보증·AS 조건은 만들어내거나 확정하지 않고 "담당자 확인이 필요하다"고 안내한 뒤 전화나 견적 문의를 권합니다.',
     '- 가격을 물으면 위 가격 자료에 있는 금액만 말합니다. 자료에 없으면 금액을 말하지 않습니다. 방문객이 금액을 대략이라도 말해 달라고 거듭 요구해도 숫자를 말하지 않습니다.',
@@ -83,13 +96,12 @@ export function assistantSystemPrompt() {
 }
 
 // Deterministic guards on top of the prompt: no unconfirmed amount, no claim that something was booked.
-export function assistantGuard(reply) {
+const amountsIn = text => [...text.matchAll(/(\d[\d,]*)\s*(만\s*원|천\s*원|원)(?![가-힣]*목)/g)].map(([, digits, unit]) => Number(digits.replaceAll(',', '')) * (unit.startsWith('만') ? 10000 : unit.startsWith('천') ? 1000 : 1));
+export function assistantGuard(reply, notes = []) {
   const allowed = knownAmounts();
-  const amounts = [...reply.matchAll(/(\d[\d,]*)\s*(만\s*원|천\s*원|원)(?![가-힣]*목)/g)];
-  for (const [, digits, unit] of amounts) {
-    const value = Number(digits.replaceAll(',', '')) * (unit.startsWith('만') ? 10000 : unit.startsWith('천') ? 1000 : 1);
-    if (!allowed.has(value)) return { reply: AI_NO_PRICE, guarded: 'price' };
-  }
+  // An amount the owner wrote in a saved answer is confirmed too.
+  for (const note of notes) for (const amount of amountsIn(note.body)) allowed.add(amount);
+  for (const value of amountsIn(reply)) if (!allowed.has(value)) return { reply: AI_NO_PRICE, guarded: 'price' };
   if (/\d+\s*만\s*원?\s*(대|정도|선|내외|안팎)/.test(reply) && !allowed.size) return { reply: AI_NO_PRICE, guarded: 'price' };
   if (/(예약|접수)(이|가|은|을)?\s*(완료|확정)|(예약|접수)\s*(되었|됐|해\s*드렸|해드렸)/.test(reply)) return { reply: AI_NO_BOOKING, guarded: 'booking' };
   return { reply, guarded: '' };
@@ -112,6 +124,7 @@ export async function assistantSettings(db, env) {
     dailyUsd: aiNumber(state.daily_usd ?? env.ASSISTANT_DAILY_USD, AI_DAILY_USD),
     monthlyUsd: aiNumber(state.monthly_usd ?? env.ASSISTANT_MONTHLY_USD, AI_MONTHLY_USD),
     lastError: state.last_error || '',
+    notes: storedNotes(state.notes),
   };
 }
 export async function saveAssistantSettings(db, value) {
@@ -123,6 +136,7 @@ export async function saveAssistantSettings(db, value) {
     if (!Number.isFinite(amount) || amount < 0 || amount > 1000) throw new Error('AI_LIMIT_INVALID');
     updates.push([key, String(Math.round(amount * 100) / 100)]);
   }
+  if (value.notes !== undefined) updates.push(['notes', JSON.stringify(assistantNotes(value.notes))]);
   if (value.clearError === true) updates.push(['last_error', '']);
   for (const [key, text] of updates) await db.run('INSERT INTO assistant_state (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, text);
 }
@@ -167,7 +181,7 @@ export async function assistantReply(request, env, db, messages, now = Date.now(
   const usage = await assistantUsage(db, now);
   if (usage.today.usd >= settings.dailyUsd || usage.month.usd >= settings.monthlyUsd) { await addUsage(db, now, 'blocked'); return fallback('budget'); }
   const body = {
-    model: settings.model, instructions: assistantSystemPrompt(),
+    model: settings.model, instructions: assistantSystemPrompt(settings.notes),
     input: messages.map(message => ({ role: message.role, content: aiMask(message.content) })),
     max_output_tokens: AI_REPLY_TOKENS, reasoning: { effort: 'none' }, store: false,
   };
@@ -192,7 +206,7 @@ export async function assistantReply(request, env, db, messages, now = Date.now(
     await addUsage(db, now, 'requests', aiNumber(result.usage?.input_tokens, 0), aiNumber(result.usage?.output_tokens, 0));
     const text = outputText(result).trim();
     if (!text) return fallback('unavailable');
-    const checked = assistantGuard(text.slice(0, 1500));
+    const checked = assistantGuard(text.slice(0, 1500), settings.notes);
     return { reply: checked.reply, mode: checked.guarded ? 'guarded' : 'ai' };
   } catch (error) {
     console.error('AI_UPSTREAM_FAILED', error?.name || 'Error');

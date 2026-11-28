@@ -182,9 +182,9 @@ async function api(request, env, ctx, pathname, signInUrl) {
     return json(await assistantReply(request, env, db, messages));
   }
   if (pathname === '/api/admin/assistant' && ['GET','PUT'].includes(request.method)) {
-    if (request.method === 'PUT') { try { await saveAssistantSettings(db, await readJson(request)); } catch (error) { if (error.message === 'AI_LIMIT_INVALID') reject(400, '한도는 0에서 1000 사이의 숫자로 입력해주세요.'); throw error; } }
-    const { configured, enabled, switchedOff, model, dailyUsd, monthlyUsd, lastError } = await assistantSettings(db, env);
-    return json({ configured, enabled, switchedOff, model, dailyUsd, monthlyUsd, lastError, usage: await assistantUsage(db) });
+    if (request.method === 'PUT') { try { await saveAssistantSettings(db, await readJson(request)); } catch (error) { if (error.message === 'AI_LIMIT_INVALID') reject(400, '한도는 0에서 1000 사이의 숫자로 입력해주세요.'); if (error.message === 'AI_NOTES_INVALID') reject(400, '답변은 20개까지, 제목은 40자·내용은 400자 이내로 모두 채워서 저장해주세요.'); throw error; } }
+    const { configured, enabled, switchedOff, model, dailyUsd, monthlyUsd, lastError, notes } = await assistantSettings(db, env);
+    return json({ configured, enabled, switchedOff, model, dailyUsd, monthlyUsd, lastError, notes, usage: await assistantUsage(db) });
   }
   const talkRoute = pathname.match(/^\/api\/talk\/([^/]+)$/);
   if (talkRoute && request.method === 'GET') {
