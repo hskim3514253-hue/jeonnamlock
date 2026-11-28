@@ -97,7 +97,8 @@ export function assistantGuard(reply) {
 
 const kstDay = now => new Date(now + 9 * 3600000).toISOString().slice(0, 10);
 const aiCost = row => ((row?.input_tokens || 0) * AI_PRICE_IN + (row?.output_tokens || 0) * AI_PRICE_OUT) / 1e6;
-const aiNumber = (value, fallback) => { const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : fallback; };
+// An unset or empty setting means "use the default", not zero.
+const aiNumber = (value, fallback) => { if (value === undefined || value === null || String(value).trim() === '') return fallback; const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : fallback; };
 
 export async function assistantSettings(db, env) {
   const rows = await db.all('SELECT key,value FROM assistant_state');

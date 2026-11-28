@@ -96,6 +96,10 @@ test('without a key, when switched off, or when the AI service fails, visitors a
   assert.deepEqual(await(await noKey.call('/api/assistant')).json(),{available:false},'No key: the button stays hidden');
   let result=await noKey.ask('제품 문의');assert.equal(result.mode,'fallback');assert.match(result.reply,/010-9284-5963/);assert.match(result.reply,/견적 문의/);assert.equal(noKey.sent.length,0);
 
+  // The real server passes unset limits as empty strings; that must mean the defaults, not a zero budget.
+  const blank=await site(t,{ASSISTANT_DAILY_USD:'',ASSISTANT_MONTHLY_USD:'',ASSISTANT_ENABLED:''});
+  result=await blank.ask('제품 문의');assert.equal(result.mode,'ai','Empty limit settings do not block answers');
+
   const {ask,call,reply,sent}=await site(t);
   reply(()=>failure(429,'credit_balance_exhausted'));
   result=await ask('제품 문의');assert.equal(result.mode,'fallback');assert.equal(result.reason,'credit');assert.match(result.reply,/010-9284-5963/);
