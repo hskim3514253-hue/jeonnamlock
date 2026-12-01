@@ -89,34 +89,25 @@ test('published admin view module and homepage render without leaking server int
   const page=await worker.fetch(new Request('https://example.test/'),{});assert.equal(page.status,200);assert.equal(page.headers.get('X-Content-Type-Options'),'nosniff');
   const denied=await worker.fetch(new Request('https://example.test/src/worker.mjs'),{});assert.equal(denied.status,404);
 });
-test('scene assets are packaged and the scenes carry no inline styles',async()=>{
-  for(const [file,mime] of [['teal.css','text/css'],['chat.css','text/css'],['chat.js','text/javascript'],['scenes.js','text/javascript'],['scene-door.jpg','image/jpeg'],['product-bestin-idl-400m.png','image/png']]){
+test('the 2026-12 design is packaged: plain sections, one h1, no inline styles',async()=>{
+  for(const [file,mime] of [['lah.css','text/css'],['lah.js','text/javascript'],['hero-door.jpg','image/jpeg'],['chat.css','text/css'],['chat.js','text/javascript']]){
     const response=await worker.fetch(new Request(`https://example.test/${file}`),{});
     assert.equal(response.status,200,file);assert.match(response.headers.get('Content-Type'),new RegExp('^'+mime));
   }
+  for(const gone of ['teal.css','scenes.js','rail-gallery.js'])assert.equal((await worker.fetch(new Request(`https://example.test/${gone}`),{})).status,404,gone);
   const html=await (await worker.fetch(new Request('https://jeonnamlock.com/'),{})).text();
-  const scenes=html.match(/<section class="pb-hero"[\s\S]*?<section class="pb-steps"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(scenes,'The hero, opening and steps scenes are present');
-  assert.match(scenes,/우리 집 문에 맞는/);assert.match(scenes,/href="tel:01092845963"/);assert.match(scenes,/연출 이미지 · 실제 설치 모습은 다를 수 있습니다/);
-  assert.equal(/style=/.test(scenes),false,'No inline styles, so the CSP stays unchanged');
-  assert.match(html,/<body class="customer-page pb no-motion">/,'Scenes start in their finished state until the script enables motion');
+  const top=html.match(/<header class="lh-header"[\s\S]*?<div class="lh-band"/)?.[0];
+  assert.ok(top,'Header, hero, statement and find-by-need come first');
+  assert.match(top,/<h1 id="hero-title">광주·전남<br>도어락 판매·설치<\/h1>/);
+  assert.match(top,/href="#products">도어락 둘러보기/);assert.match(top,/data-photo-quote>문 사진으로 견적/);
+  assert.match(top,/href="tel:01092845963"/);assert.match(top,/연출 이미지 · 실제 설치 모습은 다를 수 있습니다/);
+  assert.match(top,/data-find-query="무타공"/);assert.match(top,/data-find-query="지문"/);assert.match(top,/data-find-category="glass"/);
+  assert.equal(/style=/.test(top),false,'No inline styles, so the CSP stays unchanged');
+  assert.match(html,/<body class="customer-page lh">/);
   assert.equal([...html.matchAll(/<h1\b/g)].length,1);
+  assert.match(html,/<div class="lh-bar"><a class="is-call" href="tel:01092845963">/,'Phones get an emergency call button at the bottom');
+  assert.doesNotMatch(html,/class="pb-|gradient/);
+  const css=await (await worker.fetch(new Request('https://example.test/lah.css'),{})).text();
+  assert.doesNotMatch(css,/gradient|cursor:\s*none|scroll-snap-type:\s*y/,'No gradients, cursor effects or scroll hijacking');
 });
 
-test('the picture-rail gallery lists real catalog products and its files are served', async () => {
-  const { railItems, railBlock } = await import('../scripts/rail-gallery.mjs');
-  const { products } = await import('../src/catalog.mjs');
-  const html=await (await worker.fetch(new Request('https://jeonnamlock.com/'),{})).text();
-  assert.ok(html.includes(railBlock()),'Run "node scripts/rail-gallery.mjs" after changing the catalog');
-  const items=railItems();assert.ok(items.length>=6);
-  for(const item of items){
-    assert.ok(products.some(product=>product.id===item.id&&product.name===item.title),item.id);
-    assert.equal((await worker.fetch(new Request('https://jeonnamlock.com'+item.image),{})).status,200,item.image);
-    assert.equal(item.href,'/products/'+item.id);
-    assert.equal(/원|\$/.test(item.tag),false,'No prices on the wall labels');
-  }
-  for(const [file,mime] of [['rail-gallery.js','text/javascript'],['rail-gallery.css','text/css']]){
-    const response=await worker.fetch(new Request('https://jeonnamlock.com/'+file),{});
-    assert.equal(response.status,200,file);assert.match(response.headers.get('content-type'),new RegExp(mime));
-  }
-});

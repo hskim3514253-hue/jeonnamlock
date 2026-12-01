@@ -113,7 +113,7 @@ function openProduct(id){
   byId('product-verified').textContent=`자료 확인: ${product.verifiedAt} · 세부 옵션은 상담 시 확인해주세요.`;
   byId('product-detail-quote').dataset.product=product.name;
   byId('product-detail-price-chat').dataset.priceChat=product.id;byId('product-detail-price-chat').dataset.priceChatName=product.name;
-  byId('product-detail-quote').setAttribute('aria-label',`${product.name} 제품으로 상담하기`);
+  byId('product-detail-quote').setAttribute('aria-label',`${product.name} 모델로 견적 받기`);
   byId('product-detail-features').replaceChildren(...product.features.map(feature=>{const article=element('section');article.append(element('h3',feature.title),element('p',feature.text));return article;}));
   byId('product-detail-specs').replaceChildren(...product.specs.map(([label,value])=>{const row=element('div');row.append(element('dt',label),element('dd',value));return row;}));
   const hasPhotos=Boolean(product.images?.length);

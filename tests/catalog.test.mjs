@@ -59,7 +59,7 @@ test('rotation stops for every pause reason, resumes safely, and cancels on disp
 test('service journeys precede the full catalog and no price is published',async()=>{
   const {generateCatalog}=await import('../scripts/catalog.mjs');await generateCatalog();
   const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
-  assert.ok(html.indexOf('class="service-hero"')<html.indexOf('id="products"'));
+  assert.ok(html.indexOf('class="lh-find"')>0&&html.indexOf('class="lh-find"')<html.indexOf('id="products"'));
   assert.match(html,/data-intent="repair"/);assert.match(html,/data-intent="business"/);
   assert.equal((html.match(/id="products"/g)||[]).length,1);
   assert.doesNotMatch(html,/d{2,3},000|1만원|가격표|id="prices"/);
