@@ -105,6 +105,8 @@ test('the 2026-12 design is packaged: plain sections, one h1, no inline styles',
   assert.equal(/style=/.test(top),false,'No inline styles, so the CSP stays unchanged');
   assert.match(html,/<body class="customer-page lh">/);
   assert.equal([...html.matchAll(/<h1\b/g)].length,1);
+  const story=html.match(/<section class="lh-turn"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(story,'The scroll story sits on the home page');assert.equal((story.match(/<li>/g)||[]).length,3,'Three short lines');assert.equal(/style=|\d원/.test(story),false);assert.match(story,/연출입니다/);
   assert.match(html,/<div class="lh-bar"><a class="is-call" href="tel:01092845963">/,'Phones get an emergency call button at the bottom');
   assert.doesNotMatch(html,/class="pb-|gradient/);
   const css=await (await worker.fetch(new Request('https://example.test/lah.css'),{})).text();

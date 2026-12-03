@@ -53,5 +53,24 @@
     watcher.observe(clip);
   }
 
+  // Scroll story: turn the product photo and bring in three lines as the visitor scrolls past.
+  // Nothing is intercepted; the stage is sticky and reads the scroll position once per frame.
+  const turn = document.querySelector('.lh-turn');
+  if (turn && !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('position', 'sticky')) {
+    const lines = [...turn.querySelectorAll('.lh-turn-lines li')], photo = turn.querySelector('.lh-turn-photo');
+    let queued = false, shown = false;
+    const draw = () => {
+      queued = false;
+      const box = turn.getBoundingClientRect(), span = box.height - innerHeight;
+      const p = Math.min(1, Math.max(0, span > 0 ? -box.top / span : 0));
+      photo.style.setProperty('--p', p.toFixed(3));
+      lines.forEach((line, index) => line.classList.toggle('is-on', p >= .12 + index * .28));
+    };
+    const ask = () => { if (shown && !queued) { queued = true; requestAnimationFrame(draw); } };
+    turn.classList.add('is-live'); draw();
+    new IntersectionObserver(entries => { shown = entries[0].isIntersecting; ask(); }).observe(turn);
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+  }
+
   // The bottom bar steps aside while the form's own submit button is on screen (assistant.js sets .at-submit).
 })();
