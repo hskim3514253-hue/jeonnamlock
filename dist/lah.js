@@ -1,35 +1,27 @@
-/* Small behaviours of the 2026-12 design: mobile menu, find-by-need shortcuts, and carrying a model
-   chosen on a product page (/?product=<id>#quote) into the quote form. No scroll effects. */
+/* Small behaviours of the customer pages that the design kit (system.js, motion.js) does not cover:
+   find-by-need shortcuts, carrying a model chosen on a product page (/?product=<id>#quote) into the quote
+   form, and the product clip. The menu, the phone bar and hovers are the kit's. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
 
-  // Mobile menu
-  const burger = document.querySelector('.lh-burger'), menu = byId('lh-menu');
-  if (burger && menu) {
-    const set = open => { menu.classList.toggle('is-open', open); burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기'); document.documentElement.classList.toggle('lh-menu-open', open); };
-    burger.addEventListener('click', () => set(!menu.classList.contains('is-open')));
-    menu.addEventListener('click', event => { if (event.target.closest('a')) set(false); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.classList.contains('is-open')) { set(false); burger.focus(); } });
-  }
-  // The two main buttons sit under the photo on phones, inside it on wider screens.
-  const below = document.querySelector('.lh-hero-cta.is-below'); if (below) below.hidden = false;
-
   // Find-by-need: reuse the catalog's own search box and filter buttons.
   const search = byId('catalog-search'), browser = byId('catalog-browser');
-  const press = () => document.querySelectorAll('[data-find-query],[data-find-category]').forEach(button => {
+  const shortcuts = [...document.querySelectorAll('[data-find-query],[data-find-category]')];
+  const press = () => shortcuts.forEach(button => {
     if (!button.classList.contains('lh-chip')) return;
     const on = button.dataset.findQuery ? search.value.trim() === button.dataset.findQuery : browser.querySelector(`[data-category="${button.dataset.findCategory}"]`)?.getAttribute('aria-pressed') === 'true' && !search.value.trim();
     button.setAttribute('aria-pressed', String(Boolean(on)));
   });
   if (search && browser) {
-    document.querySelectorAll('[data-find-query],[data-find-category]').forEach(button => button.addEventListener('click', () => {
+    shortcuts.forEach(button => button.addEventListener('click', event => {
+      event.preventDefault();
       byId('catalog-reset').click();
       if (button.dataset.findQuery) { search.value = button.dataset.findQuery; search.dispatchEvent(new Event('input', { bubbles: true })); }
       else browser.querySelector(`[data-category="${button.dataset.findCategory}"]`)?.click();
       press();
       // On phones the filters are tall, so land on the results themselves.
-      (matchMedia('(max-width:860px)').matches ? byId('catalog-results') : browser).scrollIntoView({ block: 'start', behavior: 'auto' });
+      (matchMedia('(max-width:639px)').matches ? byId('catalog-results') : byId('products')).scrollIntoView({ block: 'start', behavior: 'auto' });
     }));
     browser.addEventListener('click', () => setTimeout(press)); search.addEventListener('input', press); press();
   }
@@ -53,24 +45,5 @@
     watcher.observe(clip);
   }
 
-  // Scroll story: turn the product photo and bring in three lines as the visitor scrolls past.
-  // Nothing is intercepted; the stage is sticky and reads the scroll position once per frame.
-  const turn = document.querySelector('.lh-turn');
-  if (turn && !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('position', 'sticky')) {
-    const lines = [...turn.querySelectorAll('.lh-turn-lines li')], photo = turn.querySelector('.lh-turn-photo');
-    let queued = false, shown = false;
-    const draw = () => {
-      queued = false;
-      const box = turn.getBoundingClientRect(), span = box.height - innerHeight;
-      const p = Math.min(1, Math.max(0, span > 0 ? -box.top / span : 0));
-      photo.style.setProperty('--p', p.toFixed(3));
-      lines.forEach((line, index) => line.classList.toggle('is-on', p >= .12 + index * .28));
-    };
-    const ask = () => { if (shown && !queued) { queued = true; requestAnimationFrame(draw); } };
-    turn.classList.add('is-live'); draw();
-    new IntersectionObserver(entries => { shown = entries[0].isIntersecting; ask(); }).observe(turn);
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
-  }
-
-  // The bottom bar steps aside while the form's own submit button is on screen (assistant.js sets .at-submit).
+  // The bottom bar and the AI button step aside while the form's own submit button is on screen (assistant.js sets .at-submit).
 })();

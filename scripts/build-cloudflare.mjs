@@ -11,8 +11,9 @@ await mkdir(target, { recursive: true });
 let bytes = 0;
 const files = publicFiles(products);
 for (const name of files) {
-  if (!/^[a-z0-9][a-z0-9.-]*$/i.test(name)) throw new Error(`Unexpected public file name: ${name}`);
+  if (!/^[a-z0-9][a-z0-9.-]*(\/[a-z0-9][a-z0-9.-]*){0,2}$/i.test(name) || name.includes('..')) throw new Error(`Unexpected public file name: ${name}`);
   const source = new URL(`../dist/${name}`, import.meta.url);
+  if (name.includes('/')) await mkdir(new URL(name.slice(0, name.lastIndexOf('/') + 1), target), { recursive: true });
   await cp(source, new URL(name, target));
   bytes += (await stat(source)).size;
 }

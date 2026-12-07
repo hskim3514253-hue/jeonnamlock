@@ -90,24 +90,25 @@ test('published admin view module and homepage render without leaking server int
   const denied=await worker.fetch(new Request('https://example.test/src/worker.mjs'),{});assert.equal(denied.status,404);
 });
 test('the 2026-12 design is packaged: plain sections, one h1, no inline styles',async()=>{
-  for(const [file,mime] of [['lah.css','text/css'],['lah.js','text/javascript'],['hero-door.jpg','image/jpeg'],['chat.css','text/css'],['chat.js','text/javascript']]){
+  for(const [file,mime] of [['lah.css','text/css'],['lah.js','text/javascript'],['hero-door.jpg','image/jpeg'],['chat.css','text/css'],['chat.js','text/javascript'],['system.css','text/css'],['layout.css','text/css'],['motion.css','text/css'],['system.js','text/javascript'],['motion.js','text/javascript'],['ts-enter.js','text/javascript'],['moments/moments.js','text/javascript'],['moments/lib.js','text/javascript'],['moments/word-highlight/moment.js','text/javascript'],['moments/word-highlight/moment.css','text/css'],['moments/pinned-chapters/moment.js','text/javascript'],['moments/pinned-chapters/moment.css','text/css']]){
     const response=await worker.fetch(new Request(`https://example.test/${file}`),{});
     assert.equal(response.status,200,file);assert.match(response.headers.get('Content-Type'),new RegExp('^'+mime));
   }
   for(const gone of ['teal.css','scenes.js','rail-gallery.js'])assert.equal((await worker.fetch(new Request(`https://example.test/${gone}`),{})).status,404,gone);
   const html=await (await worker.fetch(new Request('https://jeonnamlock.com/'),{})).text();
-  const top=html.match(/<header class="lh-header"[\s\S]*?<div class="lh-band"/)?.[0];
+  const top=html.match(/<header class="nav nav--centre"[\s\S]*?<!-- catalog:start -->/)?.[0];
   assert.ok(top,'Header, hero, statement and find-by-need come first');
   assert.match(top,/<h1 id="hero-title">광주·전남<br>도어락 판매·설치<\/h1>/);
   assert.match(top,/href="#products">도어락 둘러보기/);assert.match(top,/data-photo-quote>문 사진으로 견적/);
-  assert.match(top,/href="tel:01092845963"/);assert.match(top,/연출 이미지 · 실제 설치 모습은 다를 수 있습니다/);
+  assert.match(top,/href="tel:01092845963"/);assert.match(html,/<footer[\s\S]*연출 이미지 · 실제 설치 모습은 다를 수 있습니다[\s\S]*<\/footer>/,'The staged door photograph is disclosed in the footer credit line');
   assert.match(top,/data-find-query="무타공"/);assert.match(top,/data-find-query="지문"/);assert.match(top,/data-find-category="glass"/);
   assert.equal(/style=/.test(top),false,'No inline styles, so the CSP stays unchanged');
   assert.match(html,/<body class="customer-page lh">/);
   assert.equal([...html.matchAll(/<h1\b/g)].length,1);
-  const story=html.match(/<section class="lh-turn"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(story,'The scroll story sits on the home page');assert.equal((story.match(/<li>/g)||[]).length,3,'Three short lines');assert.equal(/style=|\d원/.test(story),false);assert.match(story,/연출입니다/);
-  assert.match(html,/<div class="lh-bar"><a class="is-call" href="tel:01092845963">/,'Phones get an emergency call button at the bottom');
+  const story=html.match(/<section class="lh-turn section" id="story" data-moment="pinned-chapters"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(story,'The scroll story sits on the home page');assert.equal((story.match(/<li class="mo-pc__step">/g)||[]).length,3,'Three steps');assert.equal(/style=|\d원/.test(story),false);assert.equal((story.match(/<img src="product-k100\.webp"/g)||[]).length,3,'Each step shows the plain K100 product photo');assert.match(html,/<footer[\s\S]*연출 이미지[\s\S]*<\/footer>/,'The staged hero image is disclosed in the footer credit line');
+  assert.equal(/<script(?![^>]*(application\/(ld\+)?json|src=))/.test(html),false,'No inline scripts');assert.equal(/ style=/.test(html.replace(/<script type="application\/json"[\s\S]*?<\/script>/g,'')),false,'No inline styles anywhere on the page');
+  assert.match(html,/<nav class="actionbar" aria-label="빠른 연결"><a class="btn btn--secondary" href="tel:01092845963">긴급 개문 전화<\/a>/,'Phones get an emergency call button at the bottom');
   assert.doesNotMatch(html,/class="pb-|gradient/);
   const css=await (await worker.fetch(new Request('https://example.test/lah.css'),{})).text();
   assert.doesNotMatch(css,/gradient|cursor:\s*none|scroll-snap-type:\s*y/,'No gradients, cursor effects or scroll hijacking');

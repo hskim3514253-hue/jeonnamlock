@@ -15,3 +15,5 @@ cloudflare/public/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+.taste-skill/
+shots/

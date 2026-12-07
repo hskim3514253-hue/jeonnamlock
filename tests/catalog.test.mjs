@@ -14,7 +14,8 @@ test('catalog expands from data without dropping product details or inquiry name
   }
   const many=Array.from({length:24},(_,i)=>({...products[i%2],id:'product-'+i,name:'도어락 '+i}));
   const html=renderCatalog(many);
-  assert.equal((html.match(/data-product-detail=/g)||[]).length,36);
+  assert.equal((html.match(/data-product-detail=/g)||[]).length,12,'The first page of the grid');
+  assert.equal((html.match(/data-catalog-name=/g)||[]).length,36,'Every model keeps its inquiry name: 12 cards and all 24 in the model list');
   assert.match(html,/"name":"도어락 23"/);
   const escaped=renderCatalog([{...products[0],name:'테스트 <제품> & "상담"',description:'</script><script>alert(1)</script>'}]);
   assert.match(escaped,/테스트 &lt;제품&gt; &amp; &quot;상담&quot;/);
@@ -59,7 +60,7 @@ test('rotation stops for every pause reason, resumes safely, and cancels on disp
 test('service journeys precede the full catalog and no price is published',async()=>{
   const {generateCatalog}=await import('../scripts/catalog.mjs');await generateCatalog();
   const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
-  assert.ok(html.indexOf('class="lh-find"')>0&&html.indexOf('class="lh-find"')<html.indexOf('id="products"'));
+  assert.ok(html.indexOf('id="find"')>0&&html.indexOf('id="find"')<html.indexOf('id="products"'));
   assert.match(html,/data-intent="repair"/);assert.match(html,/data-intent="business"/);
   assert.equal((html.match(/id="products"/g)||[]).length,1);
   assert.doesNotMatch(html,/d{2,3},000|1만원|가격표|id="prices"/);
