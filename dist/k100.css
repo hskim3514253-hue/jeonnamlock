@@ -1,12 +1,155 @@
-/* /k100 campaign page: the price card and the three steps. Uses the design kit's tokens only. */
-.k100-offer .price .t-stat { font-size: clamp(36px, 2vw + 28px, 52px); letter-spacing: -0.02em; }
-.k100-offer__note { color: var(--muted, inherit); font-size: var(--t-small); }
-.k100-offer__list { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.2em; }
-.k100-steps { list-style: none; padding: 0; }
-.k100-page .hero h1 { word-break: keep-all; }
-@media (max-width: 1023px) { #offer .k100-offer { margin-bottom: var(--s-8); } }
-.k100-form { display: grid; gap: var(--s-4); }
-.k100-form .field { display: grid; gap: var(--s-2); }
-.k100-form input:not([type="checkbox"]), .k100-form textarea { width: 100%; min-height: 48px; padding: var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-sm, 10px); background: var(--bg); font: inherit; }
+/* /k100 campaign page (elevator flyer QR). Stands apart from the homepage but keeps the brand:
+   warm white ground, olive action, black ink, Pretendard, thin lines, no gradients. */
+.k100-page { --k-olive: #586053; --k-warm: #F3F1EC; --k-ink: #0A0A0A; --k-muted: #5c5c58; background: #FDFDFC; color: var(--k-ink); }
+.k100-page ::selection { background: var(--k-olive); color: #FDFDFC; }
+.k100-page :focus-visible { outline: 2px solid var(--k-olive); outline-offset: 3px; }
+.k100-page h1, .k100-page h2, .k100-page h3 { word-break: keep-all; text-wrap: balance; }
+.k100-page p, .k100-page dd, .k100-page li { word-break: keep-all; }
+
+/* The design kit sizes every section to one screen and stacks .wrap as a flex column; this page flows. */
+html body.k100-page main > section { --h: 0; --hm: 0; height: auto; min-height: 0; display: block; padding: 112px 0; }
+html body.k100-page main > section.k100-hero { padding: 56px 0 96px; }
+.k100-page main > section > .wrap { height: auto; min-height: 0; max-height: none; align-content: start; }
+.k100-page main > section > .wrap.k100-split, .k100-page main > section > .wrap.k100-hero__grid { display: grid; }
+
+/* Top bar: logo and phone only. */
+.k100-bar { position: sticky; top: 0; z-index: 20; background: color-mix(in oklab, #FDFDFC 94%, transparent); border-bottom: 1px solid color-mix(in oklab, var(--k-ink) 9%, transparent); }
+.k100-bar__in { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.k100-bar__tel { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--k-ink); text-decoration: none; }
+
+/* Hero */
+.k100-hero { padding: 56px 0 96px; }
+.k100-hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.k100-hero h1 { font-size: clamp(40px, 4.4vw + 12px, 76px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 600; }
+.k100-lead { margin-top: 20px; font-size: 18px; line-height: 1.55; color: var(--k-muted); max-width: 34em; }
+.k100-hero__media { background: var(--k-warm); border-radius: 24px; aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden; }
+.k100-hero__media img { width: 92%; height: 92%; object-fit: contain; mix-blend-mode: multiply; }
+
+.k100-price { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--k-ink); max-width: 30em; }
+.k100-price__was { font-size: 15px; color: var(--k-muted); }
+.k100-price__was s { margin-left: 6px; text-decoration-thickness: 1.5px; font-variant-numeric: tabular-nums; }
+.k100-price__now { margin-top: 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.k100-price__now strong { font-size: clamp(44px, 3vw + 28px, 64px); line-height: 1; letter-spacing: -0.03em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.k100-price__now span { font-size: 18px; font-weight: 500; }
+.k100-price__note { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--k-muted); }
+.k100-price__note b { color: var(--k-olive); font-weight: 700; }
+.k100-actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+.k100-page .btn { min-height: 52px; padding: 0 24px; font-size: 16px; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms; }
+.k100-page .btn:active { transform: scale(0.97); }
+
+/* Sections */
+.k100-section { padding: 120px 0; }
+.k100-section h2 { font-size: clamp(30px, 1.9vw + 22px, 48px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 600; }
+.k100-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+
+/* Price comparison: one honest picture, both bars VAT-inclusive. */
+.k100-compare { background: var(--k-warm); }
+.k100-bars { display: grid; gap: 28px; }
+.k100-bars__row p { display: flex; justify-content: space-between; font-size: 17px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.k100-bars__row--now p { font-weight: 700; font-size: 20px; }
+.k100-bars__track { height: 14px; border-radius: 99px; background: color-mix(in oklab, var(--k-ink) 7%, transparent); overflow: hidden; }
+.k100-bars__fill { display: block; height: 100%; width: 100%; border-radius: inherit; background: color-mix(in oklab, var(--k-ink) 28%, transparent); }
+.k100-bars__row--now .k100-bars__fill { width: 72%; background: var(--k-olive); }
+.k100-source { font-size: 13px; line-height: 1.55; color: var(--k-muted); }
+.k100-source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The lock, part by part. */
+.k100-parts { margin-top: 56px; display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 72px; align-items: center; }
+.k100-parts__figure { position: relative; margin: 0; background: var(--k-warm); border-radius: 24px; padding: 24px 0; }
+.k100-parts__figure img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.k100-pin { position: absolute; left: 80%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--k-olive); color: #FDFDFC; font: 700 14px/30px var(--font-text, inherit); text-align: center; font-variant-numeric: tabular-nums; }
+.k100-pin::before { content: ""; position: absolute; right: 100%; top: 50%; width: 48px; height: 1.5px; background: var(--k-olive); }
+.k100-pin--keypad { top: calc(24px + 22%); }
+.k100-pin--card { top: calc(24px + 43%); }
+.k100-pin--finger { top: calc(24px + 59%); }
+.k100-pin--handle { top: calc(24px + 74%); }
+.k100-parts__list { list-style: none; padding: 0; margin: 0; counter-reset: part; display: grid; gap: 0; }
+.k100-parts__list li { counter-increment: part; display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; padding: 24px 0; border-top: 1px solid color-mix(in oklab, var(--k-ink) 12%, transparent); }
+.k100-parts__list li:last-child { border-bottom: 1px solid color-mix(in oklab, var(--k-ink) 12%, transparent); }
+.k100-parts__list li::before { content: counter(part); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; background: var(--k-olive); color: #FDFDFC; font-weight: 700; font-size: 14px; line-height: 30px; text-align: center; }
+.k100-parts__list h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+.k100-parts__list p { margin-top: 6px; font-size: 16px; line-height: 1.6; color: var(--k-muted); max-width: 36em; }
+
+/* Six ways to open. */
+.k100-ways { background: var(--k-olive); color: #FDFDFC; }
+.k100-ways .k100-lead { color: color-mix(in oklab, #FDFDFC 80%, var(--k-olive)); }
+.k100-ways__list { margin: 48px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid color-mix(in oklab, #FDFDFC 28%, transparent); }
+.k100-ways__list > div { padding: 28px 24px 28px 0; border-bottom: 1px solid color-mix(in oklab, #FDFDFC 28%, transparent); }
+.k100-ways__list dt { font-size: clamp(22px, 1vw + 16px, 30px); font-weight: 600; letter-spacing: -0.02em; }
+.k100-ways__list dd { margin: 8px 0 0; font-size: 16px; color: color-mix(in oklab, #FDFDFC 80%, var(--k-olive)); }
+.k100-facts { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 12px 40px; font-size: 15px; color: color-mix(in oklab, #FDFDFC 86%, var(--k-olive)); }
+.k100-facts b { margin-right: 10px; color: #FDFDFC; font-weight: 600; }
+
+/* Steps (order is real). */
+.k100-steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+.k100-steps li { counter-increment: step; position: relative; padding: 0 0 32px 56px; }
+.k100-steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border: 1.5px solid var(--k-ink); border-radius: 50%; font-weight: 700; line-height: 33px; text-align: center; }
+.k100-steps li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 40px; bottom: 6px; width: 1.5px; background: color-mix(in oklab, var(--k-ink) 18%, transparent); }
+.k100-steps h3 { font-size: 21px; font-weight: 600; }
+.k100-steps p { margin-top: 6px; font-size: 16px; line-height: 1.6; color: var(--k-muted); }
+
+/* Apply */
+.k100-apply { background: var(--k-warm); }
+.k100-apply__price { margin-top: 32px; font-size: 40px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.k100-apply__price span { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--k-muted); }
+.k100-form { display: grid; gap: 18px; background: #FDFDFC; border-radius: 20px; padding: 32px; }
+.k100-form .field { display: grid; gap: 8px; }
+.k100-form label { font-size: 15px; font-weight: 600; }
+.k100-form .optional { font-weight: 400; color: var(--k-muted); }
+.k100-form input:not([type="checkbox"]), .k100-form textarea { width: 100%; min-height: 52px; padding: 13px 14px; border: 1px solid color-mix(in oklab, var(--k-ink) 22%, transparent); border-radius: 10px; background: #FDFDFC; font: inherit; font-size: 16px; caret-color: var(--k-olive); transition: border-color 160ms; }
+.k100-form input[type="file"] { padding: 12px; }
+.k100-form input:focus-visible, .k100-form textarea:focus-visible { outline: none; border-color: var(--k-olive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--k-olive) 22%, transparent); }
 .k100-form .btn { width: 100%; }
-.k100-done { padding: var(--s-6); gap: var(--s-3); }
+.k100-form[aria-busy="true"] .btn { opacity: .6; }
+.k100-form__foot { font-size: 13px; color: var(--k-muted); }
+.k100-done { background: #FDFDFC; border-radius: 20px; padding: 32px; display: grid; gap: 10px; font-size: 16px; }
+.k100-done h3 { font-size: 24px; font-weight: 700; }
+
+/* Specs and FAQ */
+.k100-specs { width: 100%; border-collapse: collapse; font-size: 16px; }
+.k100-specs th, .k100-specs td { text-align: left; padding: 14px 0; border-bottom: 1px solid color-mix(in oklab, var(--k-ink) 10%, transparent); vertical-align: top; }
+.k100-specs th { width: 34%; font-weight: 500; color: var(--k-muted); padding-right: 16px; }
+.k100-specs + .k100-source { margin-top: 16px; }
+
+/* Footer and phone dock */
+.k100-foot { background: var(--k-ink); color: #FDFDFC; padding: 56px 0 120px; font-size: 15px; line-height: 1.7; }
+.k100-foot__in { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.k100-foot__name { font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+.k100-foot__right { display: grid; gap: 8px; justify-items: end; }
+.k100-foot a { color: #FDFDFC; }
+.k100-foot__tel { font-size: 28px; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
+.k100-dock { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .k100-bar__tel:hover { color: var(--k-olive); }
+}
+
+@media (max-width: 899px) {
+  .k100-hero { padding: 32px 0 72px; }
+  .k100-hero__grid, .k100-split { grid-template-columns: 1fr; gap: 40px; }
+  .k100-hero__media { aspect-ratio: 16 / 10; }
+  .k100-hero__media img { height: 90%; }
+  .k100-foot__right { justify-items: start; }
+  html body.k100-page main > section { padding: 72px 0; }
+  html body.k100-page main > section.k100-hero { padding: 24px 0 64px; }
+  .k100-parts { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 36px; }
+  .k100-parts__figure { position: sticky; top: 76px; padding: 12px 0; border-radius: 16px; }
+  .k100-pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; font-size: 12px; line-height: 22px; }
+  .k100-pin::before { width: 22px; }
+  .k100-pin--keypad { top: calc(12px + 22%); } .k100-pin--card { top: calc(12px + 43%); } .k100-pin--finger { top: calc(12px + 59%); } .k100-pin--handle { top: calc(12px + 74%); }
+  .k100-parts__list li { grid-template-columns: 1fr; padding: 18px 0; }
+  .k100-parts__list li::before { display: none; }
+  .k100-parts__list h3 { font-size: 18px; }
+  .k100-parts__list h3::before { content: counter(part) ". "; color: var(--k-olive); }
+  .k100-parts__list p { font-size: 15px; }
+  .k100-ways__list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+  .k100-ways__list > div { padding: 20px 16px 20px 0; }
+  .k100-facts { flex-direction: column; gap: 10px; }
+  .k100-form { padding: 22px; }
+  .k100-dock { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #FDFDFC; border-top: 1px solid color-mix(in oklab, var(--k-ink) 10%, transparent); }
+  .k100-dock .btn { min-height: 48px; padding: 0 12px; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k100-page .btn { transition: none; }
+}
