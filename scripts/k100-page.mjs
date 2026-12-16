@@ -1,6 +1,8 @@
 // Campaign page for the Aqara K100 (/k100). The flyer QR code for new-apartment elevators points here.
 // The price is the owner's own (set 2026-12-16): 420,000 KRW with installation, VAT not included.
-// Product facts come from the catalog entry, so they stay the same as /products/k100.
+// Product facts come from the catalog entry. The owner wants this page kept apart from the homepage:
+// it links nowhere into the site, is not indexed, and takes the inquiry with its own form (dist/k100.js),
+// which posts to the same /api/quotes intake so the owner gets the usual alert.
 import { SHOP_PHONE } from '../src/prices.mjs';
 
 const ORIGIN = 'https://jeonnamlock.com';
@@ -16,7 +18,7 @@ export function renderK100Page(product) {
   const price = won(K100_OFFER.price);
   const withVat = won(Math.round(K100_OFFER.price * (1 + K100_OFFER.vatRate)));
   const url = ORIGIN + K100_PATH;
-  const quote = `/?product=${product.id}#quote`;
+  const quote = '#apply';
   const title = `아카라 K100 설치 ${price} (부가세 별도) | 광주 전남열쇠`;
   const summary = `아카라 K100 지문 푸시풀 도어락, 설치비 포함 ${price}(부가세 별도). 광주·전남 입주 세대 현관문 사진으로 설치 가능 여부를 먼저 확인합니다. 전화 ${SHOP_PHONE}`;
   const image = (product.images || [])[0];
@@ -36,7 +38,7 @@ export function renderK100Page(product) {
   <title>${e(title)}</title>
   <meta name="description" content="${e(summary)}">
   <link rel="canonical" href="${url}">
-  <meta name="robots" content="index,follow">
+  <meta name="robots" content="noindex,follow">
   <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="전남열쇠">
   <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(summary)}">
   <meta property="og:url" content="${url}"><meta property="og:image" content="${image ? `${ORIGIN}/${e(image.src)}` : `${ORIGIN}/og-image.jpg`}">
@@ -45,6 +47,7 @@ export function renderK100Page(product) {
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
   <link rel="stylesheet" href="/system.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/layout.css">
   <link rel="stylesheet" href="/lah.css"><link rel="stylesheet" href="/k100.css">
+  <script src="/k100.js" defer></script>
   <script src="/ts-enter.js"></script>
   <script src="/visits.js" defer></script><script src="/lah.js" defer></script>
 </head>
@@ -52,7 +55,7 @@ export function renderK100Page(product) {
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">본문 바로가기</a>
-    <a class="nav__logo" href="/" aria-label="전남열쇠 홈"><span class="mark" data-mark="dots" aria-hidden="true"></span>전남열쇠</a>
+    <a class="nav__logo" href="#top" aria-label="전남열쇠"><span class="mark" data-mark="dots" aria-hidden="true"></span>전남열쇠</a>
     <div class="nav__actions"><a class="nav__link" href="tel:${TEL}">${SHOP_PHONE}</a><a class="btn btn--primary" href="${quote}">설치 상담 신청</a></div>
   </div>
 </header>
@@ -99,7 +102,25 @@ export function renderK100Page(product) {
     <div class="wrap">
       <div class="section-head"><h2 id="specs-title">제품 정보</h2></div>
       <table class="lh-product-specs product-specs"><tbody>${product.specs.map(([name, value]) => `<tr><th scope="row">${e(name)}</th><td>${e(value)}</td></tr>`).join('')}</tbody></table>
-      <p class="lh-product-source product-source">자료 출처: <a href="${e(product.source)}" target="_blank" rel="noopener noreferrer nofollow">아카라 제품 정보</a>. 사진의 색상과 구성품은 실제와 다를 수 있습니다. <a href="/products/${e(product.id)}">K100 제품 페이지</a></p>
+      <p class="lh-product-source product-source">자료 출처: <a href="${e(product.source)}" target="_blank" rel="noopener noreferrer nofollow">아카라 제품 정보</a>. 사진의 색상과 구성품은 실제와 다를 수 있습니다.</p>
+    </div>
+  </section>
+  <section class="section" id="apply" aria-labelledby="apply-title">
+    <div class="wrap grid grid--top">
+      <div class="span-5"><h2 id="apply-title">설치 상담 신청</h2><p class="t-lead">동네와 연락처만 남기시면 전화로 연락드립니다. 현관문 사진을 함께 올리시면 설치 가능 여부를 더 빨리 알려 드려요.</p></div>
+      <form id="k100-form" class="span-6 start-7 k100-form" novalidate>
+        <div class="field"><label for="k100-district">설치할 동네 · 단지 <span class="required">*</span></label><input id="k100-district" name="district" maxlength="80" placeholder="예: 첨단 그랑포레" required></div>
+        <div class="field"><label for="k100-phone">연락처 <span class="required">*</span></label><input id="k100-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="010-0000-0000" required></div>
+        <div class="field"><label for="k100-photo">현관문 사진 <span class="optional">선택</span></label><input id="k100-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <div class="field"><label for="k100-note">남길 말 <span class="optional">선택</span></label><textarea id="k100-note" name="note" rows="2" maxlength="300" placeholder="희망 설치 시기, 궁금한 점"></textarea></div>
+        <div class="honeypot" aria-hidden="true"><label for="k100-website">홈페이지</label><input id="k100-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="consent-label"><input id="k100-consent" name="consent" type="checkbox" required><span>견적 상담을 위한 개인정보 수집·이용에 동의합니다. <strong>(필수)</strong></span></label>
+        <details class="privacy-details"><summary>수집·이용 안내 보기</summary><p>필수 항목: 상담 목적, 설치할 동네, 연락처.<br>선택 항목: 문의 내용, 문 사진.<br>이용 목적: 견적 안내, 고객 상담 및 설치 일정 조율.<br>보유 기간: 상담 완료 또는 삭제 요청 시까지. 상담 완료 처리 시 개인정보와 사진을 삭제합니다.<br>동의를 거부할 수 있으며, 이 경우 온라인 문의 접수가 제한됩니다. 전화 상담은 이용할 수 있습니다.</p><a href="/privacy.html" target="_blank" rel="noopener">개인정보 처리 안내 자세히 보기</a></details>
+        <p id="k100-status" class="upload-progress" role="status" aria-live="polite"></p><p id="k100-error" class="form-error" role="alert"></p>
+        <button type="submit" class="btn btn--primary" id="k100-submit">상담 신청하기</button>
+        <p class="form-footnote">문의만 남기는 단계입니다. 설치 예약이나 결제가 진행되지 않습니다.</p>
+      </form>
+      <div id="k100-done" class="span-6 start-7 card k100-done" hidden><h3>신청이 접수되었어요</h3><p id="k100-receipt"></p><p>확인하는 대로 전화드릴게요. 급하시면 ${SHOP_PHONE}으로 전화 주세요.</p></div>
     </div>
   </section>
   <section class="section" id="faq" aria-labelledby="faq-title">
@@ -116,9 +137,8 @@ export function renderK100Page(product) {
     </div>
     <div class="closing__links">
       <div class="grid">
-        <div class="span-4 stack-4"><a class="nav__logo" href="/"><span class="mark" data-mark="dots" aria-hidden="true"></span>전남열쇠</a><p class="footer__lede">광주에서 도어락을 골라 드리고 직접 설치합니다.</p></div>
+        <div class="span-4 stack-4"><a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>전남열쇠</a><p class="footer__lede">광주에서 도어락을 골라 드리고 직접 설치합니다.</p></div>
         <div class="span-4 footer__col"><h3>매장 안내</h3><ul><li>광주 북구 첨단연신로 284, 18층 1814호</li><li>전화 상담 24시간 · 연중무휴</li><li><a class="lh-tel" href="tel:${TEL}">${SHOP_PHONE}</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>둘러보기</h3><ul><li><a href="/#products">전체 도어락</a></li><li><a href="/#quote">견적 문의</a></li></ul></div>
         <div class="span-2 footer__col"><h3>안내</h3><ul><li><a href="/privacy.html">개인정보 처리 안내</a></li></ul></div>
       </div>
       <div class="footer__legal"><span>© 2026 JEONNAM LOCK · 전남열쇠</span><span>긴급 문의는 전화로 연락해주세요.</span></div>

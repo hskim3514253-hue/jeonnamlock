@@ -5,3 +5,8 @@
 .k100-steps { list-style: none; padding: 0; }
 .k100-page .hero h1 { word-break: keep-all; }
 @media (max-width: 1023px) { #offer .k100-offer { margin-bottom: var(--s-8); } }
+.k100-form { display: grid; gap: var(--s-4); }
+.k100-form .field { display: grid; gap: var(--s-2); }
+.k100-form input:not([type="checkbox"]), .k100-form textarea { width: 100%; min-height: 48px; padding: var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-sm, 10px); background: var(--bg); font: inherit; }
+.k100-form .btn { width: 100%; }
+.k100-done { padding: var(--s-6); gap: var(--s-3); }
