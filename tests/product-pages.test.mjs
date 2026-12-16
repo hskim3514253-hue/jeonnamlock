@@ -37,3 +37,15 @@ test('product pages give the same price answer as the chat and quote no amount',
   }
   assert.doesNotMatch(pages.get('/products/k100'),/d{2,3},000|설치비/);
 });
+test('the K100 campaign page shows the owner price with VAT noted and links to the quote form',async()=>{
+  const {renderK100Page,K100_PATH}=await import('../scripts/k100-page.mjs');
+  const html=renderK100Page(products.find(product=>product.id==='k100'));
+  assert.equal(K100_PATH,'/k100');
+  assert.ok(html.includes('<link rel="canonical" href="https://jeonnamlock.com/k100">'));
+  assert.match(html,/420,000원/);assert.match(html,/부가세 별도/);assert.match(html,/462,000원/);
+  assert.ok(html.includes('href="/?product=k100#quote"'));
+  assert.equal((html.match(/<h1>/g)||[]).length,1);
+  assert.equal(/ style=/.test(html),false);
+  assert.equal(/<script(?![^>]*(application\/ld\+json|src=))/.test(html),false);
+  assert.equal(/"offers"|aggregateRating|"review"/.test(html),false);
+});

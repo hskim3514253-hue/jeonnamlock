@@ -1,0 +1,7 @@
+/* /k100 campaign page: the price card and the three steps. Uses the design kit's tokens only. */
+.k100-offer .price .t-stat { font-size: clamp(36px, 2vw + 28px, 52px); letter-spacing: -0.02em; }
+.k100-offer__note { color: var(--muted, inherit); font-size: var(--t-small); }
+.k100-offer__list { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.2em; }
+.k100-steps { list-style: none; padding: 0; }
+.k100-page .hero h1 { word-break: keep-all; }
+@media (max-width: 1023px) { #offer .k100-offer { margin-bottom: var(--s-8); } }

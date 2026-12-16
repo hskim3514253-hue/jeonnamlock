@@ -6,6 +6,7 @@
 import { generateCatalog, products } from './scripts/catalog.mjs';
 import { publicFiles } from './scripts/public-files.mjs';
 import { productPages, renderSitemap } from './scripts/product-pages.mjs';
+import { K100_PATH, renderK100Page } from './scripts/k100-page.mjs';
 import { ensureVisitTable, validVisit, recordVisit, readReport, reportAllowed } from './src/report.mjs';
 import http from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -83,6 +84,7 @@ async function report(request, url) {
 }
 
 const pages = productPages(products);
+pages.set(K100_PATH, renderK100Page(products.find(product => product.id === 'k100')));
 const sitemap = renderSitemap(products, new Date().toISOString().slice(0, 10));
 const worker = createWorker(async pathname => {
   if (pages.has(pathname)) return new Response(pages.get(pathname), { headers: { 'Content-Type': types.html, 'Cache-Control': 'no-cache' } });
