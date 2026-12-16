@@ -48,6 +48,7 @@ test('the K100 campaign page shows the owner price (VAT included) and takes inqu
   assert.deepEqual([...html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map(match=>match[1]),['/privacy.html','/privacy.html'],'No links into the homepage');
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1);
   assert.match(html,/643,400원/);assert.match(html,/203,400원/,'Saving against the official store, both VAT-inclusive');
+  assert.doesNotMatch(html,/전남열쇠/,'The owner wants the shop name kept off this page');
   assert.equal(/ style=/.test(html),false);
   assert.equal(/<script(?![^>]*(application\/ld\+json|src=))/.test(html),false);
   assert.equal(/"offers"|aggregateRating|"review"/.test(html),false);

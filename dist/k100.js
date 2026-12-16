@@ -2,7 +2,7 @@
 // so it lands in the owner's inbox with the usual phone alert. One optional door photo.
 (() => {
   // The comparison bar's length comes from the page (style attributes are not allowed by the site's security policy).
-  for (const bar of document.querySelectorAll('.k100-bars__fill[data-ratio]')) bar.style.width = `${Math.min(100, Math.max(0, Number(bar.dataset.ratio) || 0))}%`;
+  for (const bar of document.querySelectorAll('.k1-bars__fill[data-ratio], .k100-bars__fill[data-ratio]')) bar.style.width = `${Math.min(100, Math.max(0, Number(bar.dataset.ratio) || 0))}%`;
   const form = document.getElementById('k100-form');
   if (!form) return;
   const $ = id => document.getElementById(id);
