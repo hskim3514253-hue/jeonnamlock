@@ -37,17 +37,17 @@ test('product pages give the same price answer as the chat and quote no amount',
   }
   assert.doesNotMatch(pages.get('/products/k100'),/d{2,3},000|설치비/);
 });
-test('the K100 campaign page shows the owner price with VAT noted and takes inquiries on its own form',async()=>{
+test('the K100 campaign page shows the owner price (VAT included) and takes inquiries on its own form',async()=>{
   const {renderK100Page,K100_PATH}=await import('../scripts/k100-page.mjs');
   const html=renderK100Page(products.find(product=>product.id==='k100'));
   assert.equal(K100_PATH,'/k100');
   assert.ok(html.includes('<link rel="canonical" href="https://jeonnamlock.com/k100">'));
-  assert.match(html,/420,000원/);assert.match(html,/부가세 별도/);assert.match(html,/462,000원/);
+  assert.match(html,/440,000원/);assert.match(html,/부가세 포함/);assert.doesNotMatch(html,/420,000|430,000|462,000|부가세 별도/);
   assert.ok(html.includes('<form id="k100-form"'));assert.ok(html.includes('<script src="/k100.js" defer>'));
   assert.ok(html.includes('<meta name="robots" content="noindex,follow">'),'Kept apart from the homepage in search');
   assert.deepEqual([...html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map(match=>match[1]),['/privacy.html','/privacy.html'],'No links into the homepage');
   assert.equal((html.match(/<h1[ >]/g)||[]).length,1);
-  assert.match(html,/643,400원/);assert.match(html,/181,400원/,'The saving compares VAT-inclusive prices on both sides');
+  assert.match(html,/643,400원/);assert.match(html,/203,400원/,'Saving against the official store, both VAT-inclusive');
   assert.equal(/ style=/.test(html),false);
   assert.equal(/<script(?![^>]*(application\/ld\+json|src=))/.test(html),false);
   assert.equal(/"offers"|aggregateRating|"review"/.test(html),false);

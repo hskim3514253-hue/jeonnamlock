@@ -39,7 +39,7 @@
       status.textContent = '신청 내용 저장 중…';
       const saved = await request('/api/quotes', { method: 'POST', json: {
         requestKey: attempt.requestKey, uploadToken: attempt.token, district, phone,
-        desiredProduct: ['[입주 단지 전단] 아카라 K100 · 420,000원 (설치비 포함, 부가세 별도)', note].filter(Boolean).join('\n'),
+        desiredProduct: ['[입주 단지 전단] 아카라 K100 · 440,000원 (설치비·부가세 포함)', note].filter(Boolean).join('\n'),
         inquiryType: 'home', selectedProductId: 'k100',
         website: $('k100-website').value, consent: true, consentVersion: '2026-10-27-v3'
       } });
