@@ -47,7 +47,11 @@ const WAYS = [
 // YouTube reviews of Aqara door locks that the owner asked to show. Each card is the video's own YouTube thumbnail
 // (i.ytimg.com, allowed for /k100 in src/worker.mjs) and opens the video on YouTube. Only add videos that exist,
 // and name the model the video is about (it may be another Aqara model than the K100).
-export const K100_VIDEOS = [];
+// Checked on YouTube 2026-12-16. Both say in the description that they include paid advertising by Aqara Life.
+export const K100_VIDEOS = [
+  { id: 'LUQuLJYFjig', channel: 'ITSub잇섭', title: '아이폰, 애플워치, 지문 갖다대면 0.5초만에 열리는 요새 도어락 폼 미쳤다 ㄷㄷ', model: '아카라 K100 리뷰 · 유료광고 포함' },
+  { id: 'm3f8bUOgx7w', channel: '김한용의 MOCAR', title: '이젠 테슬라가 집과 연동되는 시대! 아카라 도어락의 신박한 기능!', model: '아카라 L100 (같은 회사 다른 모델) · 유료광고 포함' }
+];
 
 export function renderK100Page(product, videos = K100_VIDEOS) {
   const price = won(K100_OFFER.price);
@@ -153,7 +157,7 @@ export function renderK100Page(product, videos = K100_VIDEOS) {
   ${videos.length ? `<section class="k1-sec k1-gray" aria-labelledby="video-title">
     <div class="k1-col">
       <h2 id="video-title">유튜브에서 먼저<br><mark>보고 오세요</mark></h2>
-      <p class="k1-lead">누르면 유튜브에서 영상이 열립니다.</p>
+      <p class="k1-lead">누르면 유튜브에서 영상이 열립니다. 두 영상 모두 아카라라이프의 유료광고가 포함된 영상입니다.</p>
       <ul class="k1-videos">${videos.map(video => `<li><a href="https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}" target="_blank" rel="noopener noreferrer"><span class="k1-videos__thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy"><i aria-hidden="true"></i></span><span class="k1-videos__text"><b>${e(video.channel)}</b><span>${e(video.title)}</span><em>${e(video.model)}</em></span></a></li>`).join('')}</ul>
     </div>
   </section>` : ''}
