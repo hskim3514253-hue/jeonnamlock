@@ -53,3 +53,11 @@ test('the K100 campaign page shows the owner price (VAT included) and takes inqu
   assert.equal(/<script(?![^>]*(application\/ld\+json|src=))/.test(html),false);
   assert.equal(/"offers"|aggregateRating|"review"/.test(html),false);
 });
+test('K100 page shows YouTube review cards only when videos are listed, linking out to YouTube',async()=>{
+  const { renderK100Page } = await import('../scripts/k100-page.mjs');
+  const product = { images: [], specs: [], installation: '', source: 'https://example.test' };
+  assert.doesNotMatch(renderK100Page(product, []), /k1-videos/);
+  const html = renderK100Page(product, [{ id: 'abc_123', channel: '채널', title: '제목', model: '아카라 L100 리뷰' }]);
+  assert.match(html, /href="https:\/\/www\.youtube\.com\/watch\?v=abc_123" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /src="https:\/\/i\.ytimg\.com\/vi\/abc_123\/hqdefault\.jpg"/);
+});

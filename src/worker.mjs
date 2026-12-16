@@ -360,7 +360,7 @@ export function createWorker(assetProvider, { identify = sitesIdentity, signInUr
     if (url.pathname.startsWith('/api/') || /^\/(?:admin|talk)(?:\/|\.|$)/.test(url.pathname) || response.status >= 400) headers.set('X-Robots-Tag', 'noindex, nofollow');
     headers.set('X-Content-Type-Options','nosniff'); headers.set('Referrer-Policy','strict-origin-when-cross-origin'); headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
     const customerVideoPolicy=url.pathname==='/'?' frame-src https://www.youtube-nocookie.com;':'';
-    headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"+customerVideoPolicy);
+    headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:"+(url.pathname==='/k100'?' https://i.ytimg.com':'')+"; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"+customerVideoPolicy);
     return new Response(request.method === 'HEAD' ? null : response.body, { status: response.status, headers });
   } };
 }

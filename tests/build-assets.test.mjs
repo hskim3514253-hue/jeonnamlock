@@ -114,3 +114,9 @@ test('the 2026-12 design is packaged: plain sections, one h1, no inline styles',
   assert.doesNotMatch(css,/gradient|cursor:\s*none|scroll-snap-type:\s*y/,'No gradients, cursor effects or scroll hijacking');
 });
 
+test('YouTube thumbnails are allowed on the K100 page only',async()=>{
+  const k100=await worker.fetch(new Request('https://example.test/k100'),{});
+  assert.match(k100.headers.get('Content-Security-Policy'),/img-src 'self' blob: data: https:\/\/i\.ytimg\.com;/);
+  const home=await worker.fetch(new Request('https://example.test/'),{});
+  assert.equal(home.headers.get('Content-Security-Policy').includes('ytimg'),false);
+});

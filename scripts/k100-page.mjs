@@ -32,8 +32,8 @@ const ld = object => `<script type="application/ld+json">${JSON.stringify(object
 const PARTS = [
   ['keypad', '숫자 키패드', '앞뒤로 아무 숫자나 더 누르는 <b>가상 비밀번호</b>. 옆에서 봐도 진짜 번호를 알 수 없습니다.'],
   ['card', '카드 태그 자리', '<b>카드키 2개 + 태그키 2개</b>가 들어 있습니다. 대기만 하면 열리고, 최대 50개까지 등록합니다.'],
-  ['finger', '손잡이 지문 센서', '손잡이를 잡는 손가락을 그대로 읽습니다. <b>0.5초 안에</b> 반응하고 지문은 50개까지.'],
-  ['handle', '푸시풀 손잡이', '인식되면 <b>그대로 밀거나 당기면</b> 열립니다. 양손에 짐이 있어도 한 번에.']
+  ['finger', '손잡이 지문 센서', '손잡이를 잡는 손가락을 그대로 읽습니다. <b>0.5초 안에</b> 반응하고 지문은 50개까지 등록합니다.'],
+  ['handle', '푸시풀 손잡이', '인식되면 <b>그대로 밀거나 당기면</b> 열립니다. 양손에 짐을 들고 있어도 됩니다.']
 ];
 const WAYS = [
   ['지문', '손잡이 잡으면서 바로'],
@@ -44,7 +44,12 @@ const WAYS = [
   ['원격 열기', '허브 + Wi-Fi 연결 시']
 ];
 
-export function renderK100Page(product) {
+// YouTube reviews of Aqara door locks that the owner asked to show. Each card is the video's own YouTube thumbnail
+// (i.ytimg.com, allowed for /k100 in src/worker.mjs) and opens the video on YouTube. Only add videos that exist,
+// and name the model the video is about (it may be another Aqara model than the K100).
+export const K100_VIDEOS = [];
+
+export function renderK100Page(product, videos = K100_VIDEOS) {
   const price = won(K100_OFFER.price);
   const compare = K100_OFFER.compare;
   const saving = won(compare.price - K100_OFFER.price);
@@ -94,7 +99,7 @@ export function renderK100Page(product) {
     <div class="k1-col">
       <p class="k1-flag">광주·전남 입주 세대 한정</p>
       <h1 id="hero-title">손잡이를 잡으면<br><mark>문이 열립니다</mark></h1>
-      <p class="k1-lead">아카라 K100 지문 푸시풀 도어락. 설치까지 한 번에 끝내 드립니다.</p>
+      <p class="k1-lead">아카라 K100 지문 푸시풀 도어락, 설치까지 해 드립니다.</p>
       ${image ? `<div class="k1-hero__img"><img src="/${e(image.src)}" width="${image.width || 1000}" height="${image.height || 1000}" alt="${e(image.alt || product.name)}" fetchpriority="high"></div>` : ''}
       <div class="k1-deal">
         <p class="k1-deal__was">${e(compare.label)} <s>${won(compare.price)}</s></p>
@@ -108,7 +113,7 @@ export function renderK100Page(product) {
 
   <section class="k1-sec k1-pain" aria-labelledby="pain-title">
     <div class="k1-col">
-      <h2 id="pain-title">새 집 현관,<br>이런 순간 <mark>있으시죠?</mark></h2>
+      <h2 id="pain-title">현관 앞에서<br>이럴 때 <mark>불편하죠</mark></h2>
       <ul class="k1-pain__list">
         <li>양손에 장바구니, 비밀번호 누를 손이 없을 때</li>
         <li>엘리베이터 앞에서 누가 비밀번호를 보는 것 같을 때</li>
@@ -119,20 +124,14 @@ export function renderK100Page(product) {
 
   <section class="k1-sec k1-solve" aria-labelledby="solve-title">
     <div class="k1-col">
-      <h2 id="solve-title"><mark>잡고, 밀면</mark> 끝</h2>
-      <p class="k1-lead">지문 센서가 손잡이 안에 있어 따로 손을 댈 곳이 없습니다.</p>
-      <ol class="k1-flow">
-        <li><b>잡는다</b><span>손잡이를 쥐면 지문 인식</span></li>
-        <li><b>민다</b><span>그대로 밀거나 당기면 열림</span></li>
-        <li><b>닫는다</b><span>문이 닫히면 자동으로 잠김</span></li>
-      </ol>
+      <h2 id="solve-title">손잡이만 <mark>잡으면 됩니다</mark></h2>
+      <p class="k1-lead">지문 센서가 손잡이에 붙어 있어서 잡는 순간 지문을 읽습니다. 그대로 밀면 문이 열리고, 닫히면 알아서 잠깁니다.</p>
     </div>
   </section>
 
   <section class="k1-sec" aria-labelledby="parts-title">
     <div class="k1-col">
-      <p class="k1-point">POINT 1</p>
-      <h2 id="parts-title">문 앞에서 쓰는 곳은<br><mark>딱 네 군데</mark></h2>
+      <h2 id="parts-title">앞면에서 쓰는 곳은<br><mark>네 군데</mark></h2>
       <div class="k1-parts">
         <figure class="k1-parts__fig">
           <img src="/k100-anatomy.webp" width="360" height="840" alt="아카라 K100 정면. 위에서부터 키패드, 카드 태그 자리, 지문 센서, 손잡이" loading="lazy">
@@ -145,17 +144,23 @@ export function renderK100Page(product) {
 
   <section class="k1-sec k1-dark" aria-labelledby="ways-title">
     <div class="k1-col">
-      <p class="k1-point">POINT 2</p>
-      <h2 id="ways-title">여는 방법만<br><mark>여섯 가지</mark></h2>
-      <p class="k1-lead">아이는 카드, 부모님은 비밀번호, 나는 지문. 가족마다 편한 방법으로.</p>
+      <h2 id="ways-title">여는 방법은<br><mark>여섯 가지</mark></h2>
+      <p class="k1-lead">가족마다 다른 방법으로 열어도 됩니다.</p>
       <dl class="k1-ways">${WAYS.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join('')}</dl>
     </div>
   </section>
 
+  ${videos.length ? `<section class="k1-sec k1-gray" aria-labelledby="video-title">
+    <div class="k1-col">
+      <h2 id="video-title">유튜브에서 먼저<br><mark>보고 오세요</mark></h2>
+      <p class="k1-lead">누르면 유튜브에서 영상이 열립니다.</p>
+      <ul class="k1-videos">${videos.map(video => `<li><a href="https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}" target="_blank" rel="noopener noreferrer"><span class="k1-videos__thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy"><i aria-hidden="true"></i></span><span class="k1-videos__text"><b>${e(video.channel)}</b><span>${e(video.title)}</span><em>${e(video.model)}</em></span></a></li>`).join('')}</ul>
+    </div>
+  </section>` : ''}
+
   <section class="k1-sec" aria-labelledby="life-title">
     <div class="k1-col">
-      <p class="k1-point">POINT 3</p>
-      <h2 id="life-title">살아 보면 더<br><mark>편한 것들</mark></h2>
+      <h2 id="life-title">그 밖에<br><mark>알아 둘 것</mark></h2>
       <dl class="k1-facts">
         <div><dt>약 18개월</dt><dd>AA 배터리 8개 기준 사용 시간 (하루 10회)</dd></div>
         <div><dt>4개 플랫폼</dt><dd>아카라 홈 · Apple 홈 · 구글 홈 · SmartThings</dd></div>
@@ -198,7 +203,7 @@ export function renderK100Page(product) {
 
   <section class="k1-sec k1-gray" aria-labelledby="steps-title">
     <div class="k1-col">
-      <h2 id="steps-title">신청부터 설치까지 <mark>3단계</mark></h2>
+      <h2 id="steps-title">신청하면 <mark>이렇게 진행됩니다</mark></h2>
       <ol class="k1-steps">
         <li><b>상담 신청</b><span>동네와 연락처, 현관문 사진을 남겨 주세요.</span></li>
         <li><b>사진 확인 · 날짜 약속</b><span>설치 가능 여부와 금액을 전화로 알려 드립니다.</span></li>
